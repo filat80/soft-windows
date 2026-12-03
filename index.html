@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор мягких окон · версия 8.2</title>
+<title>Калькулятор мягких окон · версия 8.3</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -135,7 +135,7 @@ th { background: #edf2f6; }
 <body>
 <div class="container">
 
-<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.2</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.2. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
+<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.3</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.3. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
 <div class="card" id="pwaPanel"><div id="pwaStatus" class="note" role="status">Подготовка автономного режима…</div><button class="primary" id="pwaInstall" type="button" hidden>Установить приложение</button><div class="note" id="pwaHint">В Chrome открой меню ⋮ → Установить приложение, если кнопка установки не появилась.</div></div>
 
 <div class="card">
@@ -918,7 +918,7 @@ function addPosition() {
                 <label>Ремни для фиксации рулона</label>
                 <select class="straps" onchange="updateStrapFields(this)">
                     <option value="no">Не нужны</option>
-                    <option value="yes">Нужны</option>
+                    <option value="yes" selected>Нужны</option>
                 </select>
             </div>
 
@@ -967,6 +967,7 @@ function addPosition() {
     ensureMountFields();
     updateModes();
     updateEyeletFields(position.querySelector(".opening"));
+    updateStrapFields(position.querySelector(".straps"));
 }
 
 function updateEyeletFields(select) {
@@ -1435,6 +1436,8 @@ function planCuttingFor(requiredLengths, sourceStock, materialPrice, materialNam
             }
         } else {
             paidMeters += 3;
+            const halfRemainder=roundLength(3-bar.used);
+            if(halfRemainder>=MIN_STOCK)newStock.push({length:halfRemainder,note:"Остаток от 3 м — "+materialName});
         }
     });
 
@@ -2212,106 +2215,16 @@ function updateAgreedTotal() {
 // ПОДТВЕРЖДЕНИЕ ЗАКАЗА
 // ПОДТВЕРЖДЕНИЕ ЗАКАЗА
 async function confirmOrder() {
-    if (!currentPlan) {
-        alert("Сначала рассчитай смету.");
-        return;
-    }
-
-    if (currentPlan.agreedTotal===null || !Number.isFinite(currentPlan.agreedTotal)) {alert("Укажи корректную итоговую цену для клиента.");return;}
-    if (!confirm("Подтвердить заказ? Использованные куски будут списаны с обоих складов, новые остатки добавлены.")) {
-        return;
-    }
-
-    // Проверяем, что оба склада не менялись после расчёта.
-    const oldPipeIds = currentPlan.stockBefore.map(item => item.id).sort();
-    const nowPipeIds = stock.map(item => item.id).sort();
-    const oldBoxIds = currentPlan.boxStockBefore.map(item => item.id).sort();
-    const nowBoxIds = boxStock.map(item => item.id).sort();
-
-    if (
-        JSON.stringify(oldPipeIds) !== JSON.stringify(nowPipeIds) ||
-        JSON.stringify(oldBoxIds) !== JSON.stringify(nowBoxIds)
-    ) {
-        alert("Один из складов изменился после расчёта. Рассчитай смету заново.");
-        currentPlan = null;
-        return;
-    }
-
-    const planToConfirm = currentPlan;
-
-    // Обновляем склад алюминиевой трубы.
-    stock = planToConfirm.pipePlan.virtualStock.map(item => ({...item}));
-    planToConfirm.pipePlan.newStock.forEach(item => {
-        if (item.length >= MIN_STOCK) {
-            stock.push({
-                id: Date.now() + Math.random(),
-                length: item.length,
-                note: item.note
-            });
-        }
-    });
-    saveStock();
-
-    // Независимо обновляем склад бокса.
-    boxStock = planToConfirm.boxPlan.virtualStock.map(item => ({...item}));
-    planToConfirm.boxPlan.newStock.forEach(item => {
-        if (item.length >= MIN_STOCK) {
-            boxStock.push({
-                id: Date.now() + Math.random(),
-                length: item.length,
-                note: item.note
-            });
-        }
-    });
-    saveBoxStock();
-
-    function historyDescription(before, plan) {
-        const usedPieces = before.filter(oldPiece =>
-            !plan.virtualStock.some(remainingPiece => remainingPiece.id === oldPiece.id)
-        );
-        const usedText = usedPieces.length
-            ? usedPieces.map(item => roundLength(item.length) + " м").join(", ")
-            : "нет";
-        const addedPieces = plan.newStock.filter(item => item.length >= MIN_STOCK);
-        const addedText = addedPieces.length
-            ? addedPieces.map(item => roundLength(item.length) + " м").join(", ")
-            : "нет";
-        return "Списано со склада: " + usedText + ". Новые остатки: " + addedText;
-    }
-
-    addHistory(
-        "Заказ",
-        "Подтверждён заказ с трубой-утяжелителем",
-        historyDescription(planToConfirm.stockBefore, planToConfirm.pipePlan)
-    );
-
-    addBoxHistory(
-        "Заказ",
-        "Подтверждён заказ с профилем «Бокс»",
-        historyDescription(planToConfirm.boxStockBefore, planToConfirm.boxPlan)
-    );
-
-    const total = planToConfirm.agreedTotal;
-    const clientName = prompt("Имя клиента или название объекта (необязательно):", "");
-    const newFinanceOrder = createFinanceOrder(total, clientName === null ? "" : clientName.trim(), planToConfirm);
-    await archiveConfirmedOrder(newFinanceOrder, planToConfirm).catch(error => {
-        console.error(error);
-        alert("Заказ подтверждён и склад обновлён, но архив не сохранился. Сохрани резервную копию и проверь память браузера.");
-    });
-    currentPlan = null;
-
-    document.getElementById("result").innerHTML += `
-        <div class="status">
-            <b>Заказ подтверждён.</b><br>
-            Оба склада обновлены. Использованные куски списаны,
-            пригодные остатки добавлены.
-            <br>Стоимость заказа: ${Math.round(total).toLocaleString("ru-RU")} ₽
-        </div>
-    `;
-
-    alert("Заказ подтверждён. Оба склада обновлены.");
+ if(!currentPlan || !Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
+ if(cloudBusy||archiveWrites)return;
+ if(!confirm('Подтвердить заказ без списания материалов?'))return;
+ const name=prompt('Имя клиента или объект:', '');if(name===null)return;
+ const plan=currentPlan;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;
+ let f;
+ try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);currentPlan=null;document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';}
+ catch(e){if(f){financeOrders=financeOrders.filter(x=>x.id!==f.id);saveFinanceOrders();}alert(e.message);}
+ finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}
 }
-
 
 // ФИНАНСЫ: локальный журнал заказов, платежей и фактических расходов.
 const FINANCE_KEY = "softWindowFinanceOrdersV1";
@@ -2579,7 +2492,7 @@ async function archiveConfirmedOrder(financeOrder,plan){
   snapshot,drawings,
   stockBefore:plan.stockBefore,stockAfter:stock.map(x=>({...x})),
   boxStockBefore:plan.boxStockBefore,boxStockAfter:boxStock.map(x=>({...x})),
-  pipePlan:plan.pipePlan,boxPlan:plan.boxPlan
+  pipePlan:plan.pipePlan,boxPlan:plan.boxPlan, requiredLengths:plan.requiredLengths,requiredBoxLengths:plan.requiredBoxLengths, materialState:"pending"
  };
  await archiveOperation('readwrite',store=>store.put(record));
  await renderArchive();
@@ -2617,6 +2530,7 @@ async function renderArchive(){
     <div class="note">${escapeHtml(archiveDate(o.createdAt))} · Проёмов: ${o.openings||0} · ${Number(o.total||0).toLocaleString('ru-RU')} ₽</div>
     <div class="note">${escapeHtml(o.phone||'')} ${escapeHtml(o.address||'')}</div>
     <div class="drawing-actions">
+     <button class="secondary" onclick="openCut83('${o.id}')">Карта раскроя</button>
      <button class="secondary" onclick="viewArchiveOrder('${o.id}')">Открыть чертежи</button>
      <button class="secondary" onclick="editArchiveContact('${o.id}')">Контакты / адрес</button>
      <button class="secondary" onclick="repeatArchiveOrder('${o.id}')">Повторить как новый</button>
@@ -2638,9 +2552,6 @@ async function archiveById(id){
 function orderDeletionBlock(o,f){
  if(!o||!f)return 'Нет связанной записи архива или финансов.';
  if(!Array.isArray(f.payments)||!Array.isArray(f.expenses)||f.payments.length||f.expenses.length||f.closedAt||f.exportedToCoinKeeper)return 'Есть оплаты, расходы или заказ завершён.';
- for(const [plan,before,after] of [[o.pipePlan,o.stockBefore,o.stockAfter],[o.boxPlan,o.boxStockBefore,o.boxStockAfter]]){
-  if(!plan||!Array.isArray(plan.assignments)||!Array.isArray(plan.bars)||!Array.isArray(plan.newStock)||!Array.isArray(before)||!Array.isArray(after)||plan.assignments.length||plan.bars.length||plan.newStock.length||plan.paidMeters!==0||plan.pipeCost!==0||JSON.stringify(before,syncCanonical)!==JSON.stringify(after,syncCanonical))return 'Заказ затрагивает склад или закупку. Автоматическое удаление запрещено.';
- }
  return '';
 }
 async function deleteSafeOrder(id){
@@ -2652,14 +2563,31 @@ async function deleteSafeOrder(id){
   if(!confirm('Удалить заказ «'+(o.client||id)+'» на сумму '+financeMoney(o.total)+' из архива и финансового журнала? Склад не изменится. Будет создана полная защитная копия.'))return;
   const raw=JSON.stringify(backup);if(!safeSetItem('softWindowBeforeSync',raw)||safeGetItem('softWindowBeforeSync')!==raw)throw Error('Не удалось сохранить защитную копию. Удаление отменено.');
   downloadJson(backup,'До_удаления_'+id+'.json');
+  const same=(a,b)=>JSON.stringify(a,syncCanonical)===JSON.stringify(b,syncCanonical);
+  const eligible=o.materialState!=='pending' && Array.isArray(o.stockBefore)&&Array.isArray(o.boxStockBefore)&&same(stock,o.stockAfter)&&same(boxStock,o.boxStockAfter)&&!backup.orders.some(x=>x.id!==id&&x.createdAt>o.createdAt);
+  const rollback=eligible && !same([o.stockBefore,o.boxStockBefore],[stock,boxStock]) && confirm('Восстановить склад до этого заказа? Только если материал фактически не использовался и после заказа не было складских операций. Отмена — удалить без изменения склада.');
+
   const previous=financeOrders,next=previous.filter(x=>x.id!==id);
   if(!safeSetItem(FINANCE_KEY,JSON.stringify(next)))throw Error('Не удалось сохранить финансовый журнал.');
   try{await archiveOperation('readwrite',store=>store.delete(id));}catch(e){safeSetItem(FINANCE_KEY,JSON.stringify(previous));throw e;}
-  financeOrders=next;currentPlan=null;document.getElementById('archivePreview')?.remove();document.getElementById('result').textContent='Заказ удалён. Рассчитай смету заново.';
-  renderFinance();await renderArchive();alert('Заказ удалён из архива и финансов. Склад не изменён.');
+  financeOrders=next;if(rollback){stock=o.stockBefore;boxStock=o.boxStockBefore;saveStock();saveBoxStock();addHistory('Отмена',id,'Восстановлен склад до заказа');addBoxHistory('Отмена',id,'Восстановлен склад до заказа');}currentPlan=null;document.getElementById('archivePreview')?.remove();document.getElementById('result').textContent='Заказ удалён. Рассчитай смету заново.';
+  renderFinance();await renderArchive();alert('Заказ удалён из архива и финансов. '+(rollback?'Склад восстановлен.':'Склад не изменён.'));
  }catch(e){alert('Ошибка удаления: '+e.message+' Проверь архив и финансовый журнал.');}
  finally{cloudBusy=false;if(root)root.inert=false;setTimeout(cloudAuto,0);}
 }
+
+
+function cutLengths83(o,key){
+ const direct=o[key==='pipe'?'requiredLengths':'requiredBoxLengths'];
+ if(Array.isArray(direct))return direct;
+ const plan=o[key+'Plan'];if(!plan||!Array.isArray(plan.assignments)||!Array.isArray(plan.bars))throw Error('Нет сохранённых размеров материала');
+ return [...plan.assignments.map(x=>x.pieceLength),...plan.bars.flatMap(x=>x.pieces)];
+}
+function cutPlans83(o){return ['pipe','box'].map((k,i)=>planCuttingFor(cutLengths83(o,k),i?boxStock:stock,i?BOX_PRICE:PIPE_PRICE,i?'бокса':'трубы'));}
+function cutText83(p){return `<p>Купить: ${p.bars.filter(b=>b.used<=3).length} × 3 м; ${p.bars.filter(b=>b.used>3).length} × 6 м.</p>${p.bars.map((b,i)=>`<p>Заготовка ${i+1}: ${b.used<=3?3:6} м → ${b.pieces.join(' + ')} м; остаток ${roundLength((b.used<=3?3:6)-b.used)} м</p>`).join('')}${p.assignments.map(a=>`<p>Со склада: ${a.oldLength} м → ${a.pieceLength} м; остаток ${a.remaining} м</p>`).join('')}<p>Ориентировочная закупка: ${financeMoney(p.pipeCost)}</p>`;}
+let cutPreview83=null;
+async function openCut83(id){try{const o=await archiveById(id);if(!o)return;const pending=o.materialState==='pending';const plans=pending?cutPlans83(o):[o.pipePlan,o.boxPlan];if(plans.some(p=>!p))throw Error('Нет сохранённой карты');const el=document.getElementById('cut83')||document.createElement('div');el.id='cut83';el.className='card';cutPreview83={id,plans,signature:JSON.stringify([stock,boxStock],syncCanonical)};el.innerHTML=`<h2>Карта раскроя — ${escapeHtml(o.client||id)}</h2><p>${pending?'По текущему складу.':'Историческая карта: материалы уже учтены. Повторное списание запрещено.'}</p><h3>Труба</h3>${cutText83(plans[0])}<h3>Бокс</h3>${cutText83(plans[1])}${pending?`<label>Фактические расходы на трубу, ₽<input id="cutPipe83" type="number" min="0" step="0.01" value="${plans[0].pipeCost}"></label><label>Фактические расходы на бокс, ₽<input id="cutBox83" type="number" min="0" step="0.01" value="${plans[1].pipeCost}"></label><button class="success" onclick="applyCut83()">Подтвердить закупку и использование</button>`:''}<button onclick="document.getElementById('cut83').remove()">Закрыть</button>`;document.getElementById('archiveSection').after(el);el.scrollIntoView({block:'start'});}catch(e){alert(e.message);}}
+async function applyCut83(){if(cloudBusy||archiveWrites||!cutPreview83)return;const preview=cutPreview83;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;try{const o=await archiveById(preview.id),f=financeOrder(preview.id);if(!o||o.materialState!=='pending'||!f||f.closedAt)throw Error('Заказ уже обработан или закрыт');if(preview.signature!==JSON.stringify([stock,boxStock],syncCanonical))throw Error('Склад изменился. Открой карту заново.');const amounts=['cutPipe83','cutBox83'].map(id=>{const v=document.getElementById(id).value;if(v===''||!Number.isFinite(Number(v))||Number(v)<0)throw Error('Укажи фактические расходы');return financeRound(Number(v));});if(!confirm('Материалы фактически закуплены и использованы? Списать склад и записать расходы?'))return;const backup=await cloudSnapshot();const raw=JSON.stringify(backup);if(!safeSetItem('softWindowBeforeSync',raw))throw Error('Не удалось создать защитную копию');const [p,b]=preview.plans;const next=x=>[...x.virtualStock,...x.newStock.map(y=>({...y,id:Date.now()+Math.random()}))];o.stockBefore=stock;o.boxStockBefore=boxStock;o.stockAfter=next(p);o.boxStockAfter=next(b);o.pipePlan=p;o.boxPlan=b;o.materialState='applied';o.materialAppliedAt=new Date().toISOString();await archiveOperation('readwrite',st=>st.put(o));stock=o.stockAfter;boxStock=o.boxStockAfter;saveStock();saveBoxStock();amounts.forEach((amount,i)=>{if(amount>0)f.expenses.push({id:financeId(),amount,date:o.materialAppliedAt,note:i?'Закупка бокса':'Закупка трубы'});});saveFinanceOrders();addHistory('Раскрой',o.id,'Закуплено '+p.paidMeters+' м');addBoxHistory('Раскрой',o.id,'Закуплено '+b.paidMeters+' м');await renderArchive();document.getElementById('cut83')?.remove();cutPreview83=null;alert('Материалы списаны, расходы записаны.');}catch(e){alert(e.message);}finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}}
 
 async function editArchiveContact(id){
  const o=await archiveById(id);if(!o)return;
