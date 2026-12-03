@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор мягких окон · версия 8.3</title>
+<title>Калькулятор мягких окон · версия 8.4</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -135,7 +135,7 @@ th { background: #edf2f6; }
 <body>
 <div class="container">
 
-<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.3</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.3. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
+<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
 <div class="card" id="pwaPanel"><div id="pwaStatus" class="note" role="status">Подготовка автономного режима…</div><button class="primary" id="pwaInstall" type="button" hidden>Установить приложение</button><div class="note" id="pwaHint">В Chrome открой меню ⋮ → Установить приложение, если кнопка установки не появилась.</div></div>
 
 <div class="card">
@@ -241,7 +241,7 @@ th { background: #edf2f6; }
 <div class="card">
 <h2>Склад алюминиевой трубы</h2>
 
-<div id="stockSummary"></div>
+<div id="stockSummary"></div><button class="secondary" onclick="clearActualStock84(false)">Обнулить склад трубы</button>
 <div id="stockList"></div>
 
 
@@ -308,7 +308,7 @@ th { background: #edf2f6; }
 
 <div class="card">
     <h2>Склад профильной трубы «Бокс»</h2>
-    <div id="boxStockSummary"></div>
+    <div id="boxStockSummary"></div><button class="secondary" onclick="clearActualStock84(true)">Обнулить склад бокса</button>
     <div id="boxStockList"></div>
 
     <div style="margin-top:15px;">
@@ -2192,7 +2192,7 @@ function calculateInternal() {
             ${makeCuttingSection(boxPlan, requiredBoxLengths, "Бокс")}
         </div>
         <p class="note">Предварительный расчёт: оба склада пока не изменены.
-        Подтверждение спишет материалы по внутреннему раскрою с учётом остатков.</p>
+        Подтверждение сохраняет заказ без списания материалов.</p>
         <button class="success" onclick="confirmOrder()">Подтвердить заказ и обновить склады</button>
     `;
 }
@@ -2586,7 +2586,25 @@ function cutLengths83(o,key){
 function cutPlans83(o){return ['pipe','box'].map((k,i)=>planCuttingFor(cutLengths83(o,k),i?boxStock:stock,i?BOX_PRICE:PIPE_PRICE,i?'бокса':'трубы'));}
 function cutText83(p){return `<p>Купить: ${p.bars.filter(b=>b.used<=3).length} × 3 м; ${p.bars.filter(b=>b.used>3).length} × 6 м.</p>${p.bars.map((b,i)=>`<p>Заготовка ${i+1}: ${b.used<=3?3:6} м → ${b.pieces.join(' + ')} м; остаток ${roundLength((b.used<=3?3:6)-b.used)} м</p>`).join('')}${p.assignments.map(a=>`<p>Со склада: ${a.oldLength} м → ${a.pieceLength} м; остаток ${a.remaining} м</p>`).join('')}<p>Ориентировочная закупка: ${financeMoney(p.pipeCost)}</p>`;}
 let cutPreview83=null;
-async function openCut83(id){try{const o=await archiveById(id);if(!o)return;const pending=o.materialState==='pending';const plans=pending?cutPlans83(o):[o.pipePlan,o.boxPlan];if(plans.some(p=>!p))throw Error('Нет сохранённой карты');const el=document.getElementById('cut83')||document.createElement('div');el.id='cut83';el.className='card';cutPreview83={id,plans,signature:JSON.stringify([stock,boxStock],syncCanonical)};el.innerHTML=`<h2>Карта раскроя — ${escapeHtml(o.client||id)}</h2><p>${pending?'По текущему складу.':'Историческая карта: материалы уже учтены. Повторное списание запрещено.'}</p><h3>Труба</h3>${cutText83(plans[0])}<h3>Бокс</h3>${cutText83(plans[1])}${pending?`<label>Фактические расходы на трубу, ₽<input id="cutPipe83" type="number" min="0" step="0.01" value="${plans[0].pipeCost}"></label><label>Фактические расходы на бокс, ₽<input id="cutBox83" type="number" min="0" step="0.01" value="${plans[1].pipeCost}"></label><button class="success" onclick="applyCut83()">Подтвердить закупку и использование</button>`:''}<button onclick="document.getElementById('cut83').remove()">Закрыть</button>`;document.getElementById('archiveSection').after(el);el.scrollIntoView({block:'start'});}catch(e){alert(e.message);}}
+async function clearActualStock84(box){
+ if(cloudBusy||archiveWrites){alert('Дождись завершения синхронизации.');return;}
+ const items=box?boxStock:stock;if(!items.length){alert('Склад уже пуст.');return;}
+ if(!confirm('Обнулить '+(box?'склад бокса':'склад трубы')+'? Только если фактических остатков нет. Заказы и расходы не изменятся.'))return;
+ cloudBusy=true;try{const backup=await cloudSnapshot();const raw=JSON.stringify(backup);if(!safeSetItem('softWindowBeforeSync',raw)||safeGetItem('softWindowBeforeSync')!==raw)throw Error('Не удалось сохранить защитную копию');
+ const details=items.map(x=>x.length+' м').join(', ');
+ if(box){boxStock=[];saveBoxStock();addBoxHistory('Инвентаризация','Обнуление фактического склада',details);}else{stock=[];saveStock();addHistory('Инвентаризация','Обнуление фактического склада',details);}
+ currentPlan=null;const id=cutPreview83?.id;cutPreview83=null;if(id&&document.getElementById('cut83'))await openCut83(id);alert('Склад обнулён.');
+ }catch(e){alert(e.message);}finally{cloudBusy=false;setTimeout(cloudAuto,0);}
+}
+async function reopenLegacy84(id){
+ if(cloudBusy||archiveWrites)return;cloudBusy=true;try{const o=await archiveById(id),f=financeOrder(id);if(!o||o.materialState||!f||f.closedAt)throw Error('Заказ уже обработан или закрыт');
+ if(!confirm('Подтверди: труба и бокс по этому заказу фактически ещё не закуплены и не использованы. Ранее внесённые расходы и склад не будут изменены. Проверь отсутствие расходов на эти материалы в журнале. Продолжить?'))return;
+ const raw=JSON.stringify(await cloudSnapshot());if(!safeSetItem('softWindowBeforeSync',raw)||safeGetItem('softWindowBeforeSync')!==raw)throw Error('Не удалось сохранить защитную копию');
+ o.requiredLengths=cutLengths83(o,'pipe');o.requiredBoxLengths=cutLengths83(o,'box');o.materialState='pending';await archiveOperation('readwrite',st=>st.put(o));await renderArchive();await openCut83(id);
+ }catch(e){alert(e.message);}finally{cloudBusy=false;setTimeout(cloudAuto,0);}
+}
+
+async function openCut83(id){try{const o=await archiveById(id);if(!o)return;const pending=o.materialState==='pending';const historical=o.materialState==='applied';const plans=historical?[o.pipePlan,o.boxPlan]:cutPlans83(o);if(plans.some(p=>!p))throw Error('Нет сохранённой карты');const el=document.getElementById('cut83')||document.createElement('div');el.id='cut83';el.className='card';cutPreview83={id,plans,signature:JSON.stringify([stock,boxStock],syncCanonical)};el.innerHTML=`<h2>Карта раскроя — ${escapeHtml(o.client||id)}</h2><p>${pending?'По текущему складу.':historical?'Историческая карта: материалы уже учтены. Повторное списание запрещено.':'Пересчёт по текущему складу. Старый заказ: подтвердите, что материалы ещё не закупались.'}</p><h3>Труба</h3>${cutText83(plans[0])}<h3>Бокс</h3>${cutText83(plans[1])}${!historical?`<button class="secondary" onclick="openCut83('${id}')">Пересчитать по текущему складу</button>`:''}${!pending&&!historical?`<button class="secondary" onclick="reopenLegacy84('${id}')">Материалы ещё не закуплены</button>`:''}${pending?`<label>Фактические расходы на трубу, ₽<input id="cutPipe83" type="number" min="0" step="0.01" value="${plans[0].pipeCost}"></label><label>Фактические расходы на бокс, ₽<input id="cutBox83" type="number" min="0" step="0.01" value="${plans[1].pipeCost}"></label><button class="success" onclick="applyCut83()">Подтвердить закупку и использование</button>`:''}<button onclick="document.getElementById('cut83').remove()">Закрыть</button>`;document.getElementById('archiveSection').after(el);el.scrollIntoView({block:'start'});}catch(e){alert(e.message);}}
 async function applyCut83(){if(cloudBusy||archiveWrites||!cutPreview83)return;const preview=cutPreview83;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;try{const o=await archiveById(preview.id),f=financeOrder(preview.id);if(!o||o.materialState!=='pending'||!f||f.closedAt)throw Error('Заказ уже обработан или закрыт');if(preview.signature!==JSON.stringify([stock,boxStock],syncCanonical))throw Error('Склад изменился. Открой карту заново.');const amounts=['cutPipe83','cutBox83'].map(id=>{const v=document.getElementById(id).value;if(v===''||!Number.isFinite(Number(v))||Number(v)<0)throw Error('Укажи фактические расходы');return financeRound(Number(v));});if(!confirm('Материалы фактически закуплены и использованы? Списать склад и записать расходы?'))return;const backup=await cloudSnapshot();const raw=JSON.stringify(backup);if(!safeSetItem('softWindowBeforeSync',raw))throw Error('Не удалось создать защитную копию');const [p,b]=preview.plans;const next=x=>[...x.virtualStock,...x.newStock.map(y=>({...y,id:Date.now()+Math.random()}))];o.stockBefore=stock;o.boxStockBefore=boxStock;o.stockAfter=next(p);o.boxStockAfter=next(b);o.pipePlan=p;o.boxPlan=b;o.materialState='applied';o.materialAppliedAt=new Date().toISOString();await archiveOperation('readwrite',st=>st.put(o));stock=o.stockAfter;boxStock=o.boxStockAfter;saveStock();saveBoxStock();amounts.forEach((amount,i)=>{if(amount>0)f.expenses.push({id:financeId(),amount,date:o.materialAppliedAt,note:i?'Закупка бокса':'Закупка трубы'});});saveFinanceOrders();addHistory('Раскрой',o.id,'Закуплено '+p.paidMeters+' м');addBoxHistory('Раскрой',o.id,'Закуплено '+b.paidMeters+' м');await renderArchive();document.getElementById('cut83')?.remove();cutPreview83=null;alert('Материалы списаны, расходы записаны.');}catch(e){alert(e.message);}finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}}
 
 async function editArchiveContact(id){
