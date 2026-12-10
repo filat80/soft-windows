@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор мягких окон · версия 8.4</title>
+<title>Калькулятор мягких окон · версия 8.4.7</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -135,7 +135,7 @@ th { background: #edf2f6; }
 <body>
 <div class="container">
 
-<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
+<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4.7</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4.7. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
 <div class="card" id="pwaPanel"><div id="pwaStatus" class="note" role="status">Подготовка автономного режима…</div><button class="primary" id="pwaInstall" type="button" hidden>Установить приложение</button><div class="note" id="pwaHint">В Chrome открой меню ⋮ → Установить приложение, если кнопка установки не появилась.</div></div>
 
 <div class="card">
@@ -225,7 +225,7 @@ th { background: #edf2f6; }
 
 <div class="card">
 <h2>Изделия в заказе</h2>
-<div id="positions"></div>
+<div class="fields" id="draftContacts"><label>Имя клиента<input id="draftClient"></label><label>Телефон<input id="draftPhone" type="tel"></label><label>Адрес<input id="draftAddress"></label></div><p id="draftEditing" class="note"></p><div id="positions"></div>
 
 <button class="secondary" onclick="addPosition()">
 + Добавить проём
@@ -340,6 +340,7 @@ th { background: #edf2f6; }
 </div>
 
 
+<div class="card" id="savedOrdersSection"><h2>Сохранённые заказы</h2><p class="note">Предварительные сметы. Склад и финансы не изменяются. Синхронизируются при входе в облако; без сети сохраняются на устройстве.</p><details><summary id="savedOrdersCount">Показать сохранённые заказы</summary><div id="savedOrdersList"></div></details></div>
 <div class="card" id="archiveSection">
 <h2>Архив подтверждённых заказов</h2>
 <p class="note">Заказы, чертежи и параметры сохраняются в памяти этого браузера (IndexedDB), без интернета. Для переноса на другое устройство используй общую резервную копию. Облачное копирование доступно в отдельном блоке выше.</p>
@@ -993,7 +994,37 @@ function toggleGlobalPrices() {
     button.setAttribute("aria-expanded", String(opened));
 }
 
+function ensureRailingFields() {
+    document.querySelectorAll('#positions > .position').forEach(p=>{
+        if(!p.querySelector('.railing-choice')) {
+            p.querySelector('.drip-fields').insertAdjacentHTML('afterend', '<div><label>Есть ли перила?</label><select class="railing-choice" onchange="updateRailing(this)"><option value="no">Нет</option><option value="yes">Да</option></select></div><div class="railing-fields hidden"><label>Высота перил от нижнего края, мм</label><input class="railing-height" type="number" min="1" step="1" placeholder="Например, 900" oninput="railingChanged()"></div>');
+        }
+        p.querySelector('.railing-fields').classList.toggle('hidden',p.querySelector('.railing-choice').value!=='yes');
+    });
+}
+function railingChanged(){
+    currentPlan=null;
+    markDrawingStale();
+    const note=document.getElementById('drawingStaleNote');
+    if(note)note.textContent='Параметры перил изменены. Нажми «Рассчитать смету», чтобы обновить чертёж.';
+}
+function updateRailing(el){ensureRailingFields();railingChanged();}
+// Горизонтальная линия: отсчёт от нижнего левого угла изделия.
+function railingDrawing(points,scale,height){
+    if(!height)return '';
+    const base=points[0], y=base.y-height*scale;
+    const hits=[];
+    for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length];
+        if((a.y<=y&&b.y>y)||(b.y<=y&&a.y>y))hits.push(a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y));
+    }
+    hits.sort((a,b)=>a-b);
+    if(hits.length!==2||hits[1]-hits[0]<0.001)throw new Error('Высота перил не помещается в контур проёма.');
+    const [l,r]=hits, dx=l+(r-l)*0.18;
+    return `<g stroke="#805020" fill="none" stroke-width="1.7"><path d="M ${l} ${y} H ${r}" stroke-dasharray="8 5"/><path d="M ${dx} ${y} V ${base.y} M ${dx-5} ${y} H ${dx+5} M ${dx-5} ${base.y} H ${dx+5}" stroke-width="1"/></g><g font-family="Arial" font-size="14" font-weight="bold" fill="#805020" stroke="white" stroke-width="3" paint-order="stroke" text-anchor="middle"><text x="${(l+r)/2}" y="${y-7}">Перила</text><text x="${dx+10}" y="${(y+base.y)/2}" transform="rotate(-90 ${dx+10} ${(y+base.y)/2})">${height} мм</text></g>`;
+}
 function ensureMountFields() {
+    ensureRailingFields();
     document.querySelectorAll('#positions > .position').forEach(p => {
         if(p.querySelector('.mount-custom-price')) return;
         const anchor=p.querySelector('.custom-price')?.closest('.position-price-field');
@@ -1510,8 +1541,8 @@ function drawingZigzag(a,b,amplitude=2.4,spacing=5) {
     return `<path d="${d}" stroke="#bd4b39" stroke-width="1.6" fill="none"/>`;
 }
 
-function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [], dripWidthMm = 0, openingType = "fixed", bordersMm = {left:50,right:50,top:50,bottom:50}, lowerEyelets = false, hasBox = false, hasPipe = false, shape = "rectangle", rightHeightMm = heightMm, horizontalSide = "bottom", customGeometry = null) {
-    if (shape === "arbitrary" && customGeometry) return makeArbitraryDrawing(number,widthMm,heightMm,rightHeightMm,quantity,zippersData,dripWidthMm,openingType,bordersMm,lowerEyelets,hasBox,hasPipe,customGeometry);
+function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [], dripWidthMm = 0, openingType = "fixed", bordersMm = {left:50,right:50,top:50,bottom:50}, lowerEyelets = false, hasBox = false, hasPipe = false, shape = "rectangle", rightHeightMm = heightMm, horizontalSide = "bottom", customGeometry = null, railingHeight = 0) {
+    if (shape === "arbitrary" && customGeometry) return makeArbitraryDrawing(number,widthMm,heightMm,rightHeightMm,quantity,zippersData,dripWidthMm,openingType,bordersMm,lowerEyelets,hasBox,hasPipe,customGeometry,railingHeight);
     const maxHeight = Math.max(heightMm, rightHeightMm);
     const scale = Math.min(440 / widthMm, 275 / maxHeight);
     const rectW = widthMm * scale, maxH = maxHeight * scale;
@@ -1617,7 +1648,7 @@ function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [
         <defs><marker id="arrow-${number}" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M 0 0 L 7 3.5 L 0 7 z" fill="#455a70"/></marker><marker id="pocket-arrow-${number}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M 0 0 L 7 3.5 L 0 7 z" fill="#455a70"/></marker></defs>
         <path d="${outline}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/>
         <path d="${inner}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.8"/>
-        <g font-family="Arial" fill="#243447">${eyelets}${zippers}${drip}${pockets}${labels}${offsetDimensions.join("")}</g>
+        <g font-family="Arial" fill="#243447">${eyelets}${zippers}${drip}${pockets}${labels}${offsetDimensions.join("")}${railingDrawing([{x,y:leftBottom},{x:x+rectW,y:rightBottom},{x:x+rectW,y:rightTop},{x,y:leftTop}],scale,railingHeight)}</g>
         <g stroke="#8898a8" stroke-width="1.2" fill="none"><path d="M ${x} ${Math.min(leftTop,rightTop)-6} V ${dimY-9} M ${x+rectW} ${Math.min(leftTop,rightTop)-6} V ${dimY-9} M ${x-6} ${leftTop} H ${leftDimX-9} M ${x-6} ${leftBottom} H ${leftDimX-9}"/>${shape==="trapezoid" ? `<path d="M ${x+rectW+6} ${rightTop} H ${rightDimX+9} M ${x+rectW+6} ${rightBottom} H ${rightDimX+9}"/>` : ""}</g>
         <g stroke="#455a70" stroke-width="1.2" fill="none" marker-start="url(#arrow-${number})" marker-end="url(#arrow-${number})"><path d="M ${x} ${dimY} H ${x+rectW}"/><path d="M ${leftDimX} ${leftTop} V ${leftBottom}"/>${shape==="trapezoid" ? `<path d="M ${rightDimX} ${rightTop} V ${rightBottom}"/>` : ""}</g>
         
@@ -1634,7 +1665,7 @@ function markDrawingStale() {
     }
 }
 
-function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,borders,lowerEyelets,hasBox,hasPipe,geo) {
+function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,borders,lowerEyelets,hasBox,hasPipe,geo,railingHeight=0) {
     const pts=geo.points, xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
     const minX=Math.min(...xs), maxY=Math.max(...ys), minY=Math.min(...ys);
     const scale=Math.min(390/geo.width,270/geo.height);
@@ -1762,13 +1793,17 @@ function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,b
         }).join('');
         return zip+dim+extra;
     }).join('');
-    return `<div class="drawing-item"><h3>Проём №${number} — ${quantity} шт.</h3><svg viewBox="0 0 620 430" role="img" aria-label="Чертёж произвольного четырёхугольника №${number}" xmlns="http://www.w3.org/2000/svg">${pocketDefs}${dash}<polygon points="${poly}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/><polygon points="${inset.map(p=>p.x+','+p.y).join(' ')}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.5"/>${dripDrawing}${dimensions}${deviationLabels}${pockets}<g class="drawing-eyelets" fill="none" stroke="none">${eyelets}</g>${arbZippers}${borderLabels}<text x="300" y="416" text-anchor="middle" font-size="12" fill="#52677a">Пунктир — линии лазерного уровня; отклонения в мм</text></svg><div class="drawing-actions"><button type="button" class="secondary" onclick="downloadDrawing(this)">Скачать PNG</button><button type="button" class="secondary" onclick="shareDrawing(this)">Поделиться</button></div><p class="note">Произвольный четырёхугольник. Габарит для расчёта: ${Math.round(geo.width)} × ${Math.round(geo.height)} мм. ${eyeletNote} Молний: ${zippers.length}. ${drip?'Отлив '+drip+' мм.':''} Контур построен по замерам. Ширина окантовки указана на чертеже.</p></div>`;
+    return `<div class="drawing-item"><h3>Проём №${number} — ${quantity} шт.</h3><svg viewBox="0 0 620 430" role="img" aria-label="Чертёж произвольного четырёхугольника №${number}" xmlns="http://www.w3.org/2000/svg">${pocketDefs}${dash}<polygon points="${poly}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/><polygon points="${inset.map(p=>p.x+','+p.y).join(' ')}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.5"/>${dripDrawing}${dimensions}${deviationLabels}${pockets}<g class="drawing-eyelets" fill="none" stroke="none">${eyelets}</g>${arbZippers}${borderLabels}${railingDrawing(pp,scale,railingHeight)}<text x="300" y="416" text-anchor="middle" font-size="12" fill="#52677a">Пунктир — линии лазерного уровня; отклонения в мм</text></svg><div class="drawing-actions"><button type="button" class="secondary" onclick="downloadDrawing(this)">Скачать PNG</button><button type="button" class="secondary" onclick="shareDrawing(this)">Поделиться</button></div><p class="note">Произвольный четырёхугольник. Габарит для расчёта: ${Math.round(geo.width)} × ${Math.round(geo.height)} мм. ${eyeletNote} Молний: ${zippers.length}. ${drip?'Отлив '+drip+' мм.':''} Контур построен по замерам. Ширина окантовки указана на чертеже.</p></div>`;
 }
 
 // РАСЧЁТ СМЕТЫ
 function calculate() {
     try {
         calculateInternal();
+        if (currentPlan) {
+            saveDrawingDraft();
+            requestAnimationFrame(() => document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"}));
+        }
     } catch (error) {
         console.error("Ошибка расчёта:", error);
         const result = document.getElementById("result");
@@ -2042,7 +2077,12 @@ function calculateInternal() {
             return;
         }
         const lowerEyelets = position.querySelector(".lower-eyelets").checked;
-        drawings += makeOpeningDrawing(i + 1, width, height, quantity, zippersData, dripWidthMm, opening, bordersMm, lowerEyelets, box === "yes", pipe === "yes", shape, rightHeight, horizontalSide, customGeometry).replace('</p></div>', ` ${strapCaption(strapCount, quantity)}</p></div>`);
+        const railingField=position.querySelector('.railing-height');
+        const railingHeight=position.querySelector('.railing-choice').value==='yes'?Number(railingField.value):0;
+        if(position.querySelector('.railing-choice').value==='yes' && (!Number.isInteger(railingHeight)||railingHeight<=0||railingHeight>=height)){
+            alert(`Проём №${i+1}: укажи высоту перил в мм, больше нуля и меньше высоты левой стороны.`);return;
+        }
+        drawings += makeOpeningDrawing(i + 1, width, height, quantity, zippersData, dripWidthMm, opening, bordersMm, lowerEyelets, box === "yes", pipe === "yes", shape, rightHeight, horizontalSide, customGeometry, railingHeight).replace('</p></div>', ` ${strapCaption(strapCount, quantity)}</p></div>`);
 
         rows += `
             <tr>
@@ -2192,8 +2232,10 @@ function calculateInternal() {
             ${makeCuttingSection(boxPlan, requiredBoxLengths, "Бокс")}
         </div>
         <p class="note">Предварительный расчёт: оба склада пока не изменены.
-        Подтверждение сохраняет заказ без списания материалов.</p>
-        <button class="success" onclick="confirmOrder()">Подтвердить заказ и обновить склады</button>
+        Сохранение добавляет предварительную смету в раздел «Сохранённые заказы». Подтверждение переносит её в архив без списания материалов.</p>
+        <button class="primary" onclick="openCurrentKP()">Сформировать КП</button>
+        <button class="secondary" onclick="saveOrderDraftManually()">Сохранить заказ</button>
+        <button class="success" onclick="confirmOrder()">Подтвердить заказ</button>
     `;
 }
 
@@ -2217,11 +2259,12 @@ function updateAgreedTotal() {
 async function confirmOrder() {
  if(!currentPlan || !Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
  if(cloudBusy||archiveWrites)return;
- if(!confirm('Подтвердить заказ без списания материалов?'))return;
- const name=prompt('Имя клиента или объект:', '');if(name===null)return;
+ if(activeSavedId&&!readSavedOrders().some(o=>o.id===activeSavedId&&(!openedSavedVersion||o.updatedAt===openedSavedVersion))){alert('Предварительный заказ изменён или удалён. Открой его заново.');return;}
+ if(activeSavedId && (await allArchivedOrders()).some(o=>o.sourceDraftId===activeSavedId)){alert('Этот заказ уже подтверждён.');return;} if(!confirm('Подтвердить заказ без списания материалов?'))return;
+ const name=prompt('Имя клиента или объект:', document.getElementById('draftClient').value);if(name===null)return; document.getElementById('draftClient').value=name;
  const plan=currentPlan;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;
  let f;
- try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);currentPlan=null;document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';}
+ try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);currentPlan=null; if(activeSavedId){try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==activeSavedId));}catch(e){alert('Заказ подтверждён, но предварительную копию не удалось удалить. Не подтверждай её повторно.');} activeSavedId=null;renderSavedOrders();}document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';saveDrawingDraft();}
  catch(e){if(f){financeOrders=financeOrders.filter(x=>x.id!==f.id);saveFinanceOrders();}alert(e.message);}
  finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}
 }
@@ -2392,7 +2435,8 @@ function importFinanceBackup(event) {
 
 function resetCalculator() {
     if (!confirm("Очистить все позиции заказа?")) return;
-    try { sessionStorage.removeItem(DRAWING_DRAFT_KEY); } catch(e) {}
+    try { localStorage.removeItem(DRAWING_DRAFT_KEY); } catch(e) {}
+    activeSavedId=null; for(const id of ["draftClient","draftPhone","draftAddress"])document.getElementById(id).value=""; renderSavedOrders();
 
     currentPlan = null;
     document.getElementById("positions").innerHTML = "";
@@ -2465,7 +2509,7 @@ async function allArchivedOrders(){
  });
 }
 function archiveFormSnapshot(){
- const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions') && el.id && el.type!=='file' && !el.closest('#cloudPanel'));
+ const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions') && el.id && el.type!=='file' && !el.closest('#cloudPanel') && !el.closest('#kpOverlay'));
  const clone=document.getElementById('positions').cloneNode(true);
  const originals=document.querySelectorAll('#positions input,#positions select,#positions textarea');
  const copies=clone.querySelectorAll('input,select,textarea');
@@ -2487,9 +2531,9 @@ async function archiveConfirmedOrder(financeOrder,plan){
  }));
  const record={
   version:1,id:financeOrder.id,createdAt:financeOrder.createdAt,
-  client:financeOrder.client||'',phone:'',address:'',
+  client:financeOrder.client||'',phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,sourceDraftId:activeSavedId,
   total:financeOrder.total,openings:drawings.length,
-  snapshot,drawings,
+  snapshot,drawings,kpParts:kpParts(plan),
   stockBefore:plan.stockBefore,stockAfter:stock.map(x=>({...x})),
   boxStockBefore:plan.boxStockBefore,boxStockAfter:boxStock.map(x=>({...x})),
   pipePlan:plan.pipePlan,boxPlan:plan.boxPlan, requiredLengths:plan.requiredLengths,requiredBoxLengths:plan.requiredBoxLengths, materialState:"pending"
@@ -2530,6 +2574,7 @@ async function renderArchive(){
     <div class="note">${escapeHtml(archiveDate(o.createdAt))} · Проёмов: ${o.openings||0} · ${Number(o.total||0).toLocaleString('ru-RU')} ₽</div>
     <div class="note">${escapeHtml(o.phone||'')} ${escapeHtml(o.address||'')}</div>
     <div class="drawing-actions">
+     <button class="secondary" onclick="openArchiveKP('${o.id}')">Сформировать КП</button>
      <button class="secondary" onclick="openCut83('${o.id}')">Карта раскроя</button>
      <button class="secondary" onclick="viewArchiveOrder('${o.id}')">Открыть чертежи</button>
      <button class="secondary" onclick="editArchiveContact('${o.id}')">Контакты / адрес</button>
@@ -2655,6 +2700,7 @@ async function repeatArchiveOrder(id){
  const o=await archiveById(id);if(!o||!o.snapshot)return;
  if(!confirm('Загрузить копию заказа в калькулятор? Текущий незавершённый расчёт будет заменён. Склады не изменятся.'))return;
  const d=o.snapshot;
+ activeSavedId=null;renderSavedOrders();
  resetMountRates();
  document.getElementById('positions').innerHTML=d.positions;
  positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
@@ -2680,7 +2726,7 @@ function downloadJson(data,name){
 async function exportCompleteBackup(){
  try{
   const backup={format:'soft-windows-complete-backup',version:1,createdAt:new Date().toISOString(),
-   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders};
+   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders()};
   downloadJson(backup,'Мягкие_окна_полная_копия_'+new Date().toISOString().slice(0,10)+'.json');
  }catch(e){alert('Не удалось создать копию: '+e.message);}
 }
@@ -2696,6 +2742,7 @@ async function importCompleteBackup(event){
   await archiveOperation('readwrite',store=>{store.clear();b.orders.forEach(o=>store.put(o));});
   stock=b.stock;history=b.history;boxStock=b.boxStock;boxHistory=b.boxHistory;financeOrders=b.financeOrders;
   saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();
+  if(Array.isArray(b.savedOrders)){writeSavedOrders(b.savedOrders);activeSavedId=null;renderSavedOrders();}
   await renderArchive();
   alert('Архив, склады и финансовый журнал восстановлены.');
  }catch(e){alert('Не удалось восстановить копию: '+e.message);}
@@ -2799,7 +2846,7 @@ async function shareDrawing(button) {
 const DRAWING_DRAFT_KEY='softWindowsTemporaryDrawingDraftV2';
 function saveDrawingDraft() {
     try {
-        const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions')&&!el.closest('#cloudPanel'));
+        const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions')&&!el.closest('#cloudPanel') && !el.closest('#kpOverlay'));
         const positionClone=document.getElementById('positions').cloneNode(true);
         const originals=document.querySelectorAll('#positions input,#positions select,#positions textarea');
         const copies=positionClone.querySelectorAll('input,select,textarea');
@@ -2814,19 +2861,72 @@ function saveDrawingDraft() {
         });
         const draft={positions:positionClone.innerHTML,
           result:document.getElementById('result').innerHTML,
-          counter:positionCounter,
+          counter:positionCounter,activeSavedId,openedSavedVersion,
           fields:fields.map(el=>({id:el.id,value:el.value,checked:el.checked}))};
-        sessionStorage.setItem(DRAWING_DRAFT_KEY,JSON.stringify(draft));
-    } catch(e) {console.warn('Не удалось сохранить временную копию заказа',e);}
+        localStorage.setItem(DRAWING_DRAFT_KEY,JSON.stringify(draft));
+        return true;
+    } catch(e) {console.warn('Не удалось сохранить временную копию заказа',e);return false;}
 }
+const SAVED_ORDERS_KEY='softWindowsSavedOrdersV1';
+let activeSavedId=null;
+let openedSavedVersion=null;
+function readSavedOrders(){const a=JSON.parse(localStorage.getItem(SAVED_ORDERS_KEY)||'[]');if(!Array.isArray(a))throw Error('Неверный формат сохранённых заказов');return a;}
+function writeSavedOrders(a){localStorage.setItem(SAVED_ORDERS_KEY,JSON.stringify(a));}
+function renderSavedOrders(){
+ const root=document.getElementById('savedOrdersList');
+ document.getElementById('draftEditing').textContent=activeSavedId?'Редактируется сохранённый заказ':'Новый заказ';
+ try{const a=readSavedOrders();document.getElementById('savedOrdersCount').textContent='Показать сохранённые заказы ('+a.length+')';root.replaceChildren();
+ if(!a.length)root.textContent='Пока нет сохранённых заказов.';
+ for(const o of a){const card=document.createElement('div');card.className='archive-order';card.style.cssText='border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:9px';const info=document.createElement('p');info.textContent=(o.client||'Клиент не указан')+' · '+financeMoney(o.total)+' · '+archiveDate(o.updatedAt);card.append(info);const contact=document.createElement('p');contact.textContent=[o.phone,o.address].filter(Boolean).join(' · ');card.append(contact);
+ for(const [label,action] of [['Сформировать КП',()=>openSavedKP(o)],['Открыть и редактировать',()=>openSavedOrder(o.id)],['Подтвердить заказ',()=>openSavedOrder(o.id,true)],['Удалить',()=>deleteSavedOrder(o.id)]]){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=action;card.append(b);}root.append(card);}
+ }catch(e){root.textContent='Не удалось открыть сохранённые заказы: '+e.message;}
+}
+function saveOrderDraftManually(){
+ if(!currentPlan||!Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
+ try{const a=readSavedOrders(),old=a.find(o=>o.id===activeSavedId);if(activeSavedId&&(!old||(openedSavedVersion&&old.updatedAt!==openedSavedVersion)))throw Error('Заказ изменён на другом устройстве. Открой его заново.');const id=old?.id||financeId();const o={id,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:currentPlan.agreedTotal,kpParts:kpParts(currentPlan),drawings:kpDrawings(),snapshot:archiveFormSnapshot()};writeSavedOrders([o,...a.filter(x=>x.id!==id)]);activeSavedId=id;openedSavedVersion=o.updatedAt;saveDrawingDraft();renderSavedOrders();alert('Заказ сохранён в разделе «Сохранённые заказы». Склад и финансы не изменены.');}catch(e){alert('Не удалось сохранить заказ: '+e.message);}
+}
+async function openSavedOrder(id,confirmNow=false){try{const o=readSavedOrders().find(x=>x.id===id);if(!o)return;if(!confirm('Открыть сохранённый заказ? Текущий черновик будет заменён.'))return;
+ const d=o.snapshot;activeSavedId=id;openedSavedVersion=o.updatedAt;document.getElementById('positions').innerHTML=d.positions;positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
+ for(const f of d.fields||[]){const el=document.getElementById(f.id);if(!el||el.type==='file')continue;el.value=f.value;if(el.type==='checkbox')el.checked=f.checked;}
+ for(const [id,value] of [['draftClient',o.client],['draftPhone',o.phone],['draftAddress',o.address]])document.getElementById(id).value=value||'';
+ ensureMountFields();document.querySelectorAll('#positions .window-shape').forEach(updateShapeFields);calculate();if(currentPlan){document.getElementById('agreedTotalInput').value=o.total;updateAgreedTotal();}renderSavedOrders();saveDrawingDraft();if(confirmNow&&currentPlan)await confirmOrder();else window.scrollTo({top:0,behavior:'smooth'});
+ }catch(e){alert(e.message);}}
+function deleteSavedOrder(id){if(!confirm('Удалить предварительный заказ?'))return;try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==id));if(activeSavedId===id)activeSavedId=null;saveDrawingDraft();renderSavedOrders();}catch(e){alert(e.message);}}
+
+function kpParts(p){return [['Изготовление',p.manufacturingTotal],['Монтаж',p.installationTotal],['Молнии',p.zipperTotal],['Труба-утяжелитель',p.clientPipeCost],['Алюминиевый бокс',p.clientBoxCost],['Ремешки',p.strapsTotal]].map(([label,n])=>[label,financeRound(n)]);}
+function kpDrawings(){return Array.from(document.querySelectorAll('#result .drawing-item')).map(c=>({title:c.querySelector('h3')?.textContent||'Чертёж',svg:c.querySelector('svg')?.outerHTML||'',caption:c.querySelector('p.note')?.textContent||''}));}
+function openCurrentKP(){if(!currentPlan||!Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}showKP({client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:currentPlan.agreedTotal,kpParts:kpParts(currentPlan),drawings:kpDrawings()});}
+function openSavedKP(o){showKP(o);}
+async function openArchiveKP(id){try{const o=await archiveById(id);if(o)showKP(o);}catch(e){alert(e.message);}}
+function showKP(o){
+ document.getElementById('kpOverlay')?.remove();
+ const overlay=document.createElement('div');overlay.id='kpOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;padding:16px;color:#172b3b';
+ const parts=Array.isArray(o.kpParts)&&o.kpParts.every(x=>Number.isFinite(x[1]))?o.kpParts:null;
+ const drawings=Array.isArray(o.drawings)?o.drawings:[];
+ overlay.innerHTML=`<div style="max-width:760px;margin:auto"><h2>Коммерческое предложение</h2><button id="kpClose" class="secondary">Закрыть</button><button id="kpDetail" class="secondary" ${parts?'':'disabled'}>Разбить стоимость на составляющие</button>${parts?'':'<p class="note">Для старого заказа детализация не сохранена. Доступна общая стоимость.</p>'}<p><b>Реквизиты исполнителя</b></p><textarea id="kpSeller" rows="3" style="width:100%" placeholder="ИНН, телефон, банковские реквизиты">${escapeHtml(localStorage.getItem('softWindowsKPSeller')||'ИП Филатов Евгений Викторович')}</textarea><p><b>Чертежи для КП</b></p><div id="kpChoices"></div><hr><div id="kpPreview"></div><button id="kpPrint" class="primary">Печать / сохранить PDF</button></div>`;
+ document.body.append(overlay);let detailed=false;
+ const choices=overlay.querySelector('#kpChoices');drawings.forEach((d,i)=>{const label=document.createElement('label');label.style.display='block';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.index=i;cb.style.width='auto';label.append(cb,document.createTextNode(' '+d.title));choices.append(label);cb.onchange=refresh;});if(!drawings.length)choices.textContent='Чертежи не сохранены для этого заказа.';
+ const seller=overlay.querySelector('#kpSeller');seller.oninput=()=>{try{localStorage.setItem('softWindowsKPSeller',seller.value);}catch(e){}refresh();};
+ function refresh(){const delta=parts?financeRound(Number(o.total)-parts.reduce((sum,x)=>sum+x[1],0)):0;const rows=parts?[...parts,...(delta?[['Корректировка цены',delta]]:[])]:[];const selected=Array.from(choices.querySelectorAll('input:checked')).map(c=>drawings[Number(c.dataset.index)]);overlay.querySelector('#kpPreview').innerHTML=`<article><h1>Коммерческое предложение</h1><p style="white-space:pre-wrap">${escapeHtml(seller.value)}</p><p>${new Date().toLocaleDateString('ru-RU')}</p><h2>Мягкие окна</h2>${o.client?'<p>Клиент: '+escapeHtml(o.client)+'</p>':''}${o.phone?'<p>Телефон: '+escapeHtml(o.phone)+'</p>':''}${o.address?'<p>Адрес: '+escapeHtml(o.address)+'</p>':''}${detailed&&parts?'<table>'+rows.filter(x=>x[1]!==0).map(x=>'<tr><td>'+escapeHtml(x[0])+'</td><td style="text-align:right">'+financeMoney(x[1])+'</td></tr>').join('')+'</table>':''}<h2>Общая стоимость: ${financeMoney(o.total)}</h2>${selected.map(d=>`<section style="break-inside:avoid;page-break-inside:avoid"><h3>${escapeHtml(d.title)}</h3>${d.svg}<p>${escapeHtml(d.caption||'')}</p></section>`).join('')}</article>`;}
+ overlay.querySelector('#kpClose').onclick=()=>overlay.remove();overlay.querySelector('#kpDetail').onclick=e=>{detailed=!detailed;e.target.textContent=detailed?'Скрыть детализацию':'Разбить стоимость на составляющие';refresh();};
+ overlay.querySelector('#kpPrint').onclick=()=>{const printRoot=document.createElement('div');printRoot.id='kpPrintRoot';printRoot.innerHTML=overlay.querySelector('#kpPreview').innerHTML;const style=document.createElement('style');style.textContent='@media screen{#kpPrintRoot{display:none}} @media print{@page{size:A4;margin:15mm}body>*:not(#kpPrintRoot){display:none!important}#kpPrintRoot{display:block!important;color:#111;background:white;font:12pt Arial}#kpPrintRoot svg{width:100%;max-height:160mm}#kpPrintRoot table{width:100%;border-collapse:collapse}#kpPrintRoot td{padding:6px;border-bottom:1px solid #ddd}}';document.getElementById('kpPrintRoot')?.remove();document.body.append(printRoot,style);window.print();};refresh();
+}
+
 function restoreDrawingDraft() {
     try {
-        const raw=sessionStorage.getItem(DRAWING_DRAFT_KEY);
+        const raw=localStorage.getItem(DRAWING_DRAFT_KEY);
         if(!raw)return;
         const d=JSON.parse(raw);
-        if(!d.positions||!d.result)return;
+        if(typeof d.positions!=="string")return;
+        activeSavedId=d.activeSavedId||null;openedSavedVersion=d.openedSavedVersion||null;
         document.getElementById('positions').innerHTML=d.positions;
-        document.getElementById('result').innerHTML=d.result;
+        document.getElementById('result').innerHTML=d.result||"";
+        const oldButton=document.querySelector('#result button[onclick="confirmOrder()"]');
+        if(oldButton && oldButton.textContent.trim()==="Сохранить заказ"){
+            oldButton.textContent="Подтвердить заказ";
+            const draftButton=document.createElement("button");draftButton.className="secondary";draftButton.textContent="Сохранить заказ";draftButton.setAttribute("onclick","saveOrderDraftManually()");oldButton.before(draftButton);
+            const note=oldButton.previousElementSibling.previousElementSibling;if(note && note.classList.contains("note"))note.textContent="Сохранение оставляет черновик на устройстве. Подтверждение добавляет заказ в архив без списания материалов.";
+        }
         positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
         for(const f of d.fields||[]){
             if(!f.id)continue;
@@ -2944,12 +3044,33 @@ async function printAllDrawings(section='result'){
 }
 // Даже если Android выгрузит вкладку во время отправки, восстанавливаем заполненные поля и чертежи.
 restoreDrawingDraft();
+renderSavedOrders();
 ensureMountFields();
 document.addEventListener('input',e=>{
  if(e.target.id.startsWith('mount_')||e.target.classList.contains('mount-custom-price')){currentPlan=null;refreshMountLabels();}
 });
 window.addEventListener('pagehide',saveDrawingDraft);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDrawingDraft();});
+
+// Автоматическое сохранение черновика заказа
+let draftSaveTimer = null;
+
+function scheduleDraftSave() {
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer = setTimeout(saveDrawingDraft, 300);
+}
+
+document.addEventListener('input',e=>{if(e.target.closest('#positions')||e.target.closest('#globalPricesPanel')||['globalBase','differentBases','globalPipe','differentPipes','globalBox','differentBoxes'].includes(e.target.id))currentPlan=null;});
+document.addEventListener('input', scheduleDraftSave);
+document.addEventListener('change', scheduleDraftSave);
+
+const draftObserver = new MutationObserver(scheduleDraftSave);
+
+draftObserver.observe(document.getElementById('positions'), {
+    childList: true,
+    subtree: true
+});
+
 
 </script>
 
@@ -2973,17 +3094,21 @@ async function cloudRun(fn){if(cloudBusy)return;cloudBusy=true;const root=docume
 function cloudAuth(signup){return cloudRun(async()=>{const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||!password)throw Error('Введите почту и пароль');const j=await cloudRequest(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password','POST',{email,password});document.getElementById('cloudPassword').value='';if(!j.access_token){cloudStatus('Проверьте почту, подтвердите регистрацию и войдите.');return}await cloudLock(()=>rememberCloudSession(j));cloudStatus('Вход выполнен: '+email);setTimeout(cloudAuto,0);});}
 function cloudLogout(){return cloudRun(async()=>{await cloudLock(async()=>{const old=readCloudSession();forgetCloudSession();if(old&&navigator.onLine){try{await cloudRequest('/auth/v1/logout?scope=local','POST',undefined,old.access_token);}catch{}}});cloudStatus('Вход не выполнен');});}
 async function cloudToken(){return cloudLock(async()=>{cloudSession=readCloudSession();if(!cloudSession)throw Error('Сначала войдите');if(cloudSession.expires_at<Date.now()/1000+60){try{const j=await cloudRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:cloudSession.refresh_token});rememberCloudSession(j);}catch(e){if(['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired'].includes(e.code)){forgetCloudSession();throw Error('Сессия завершена. Войдите снова.');}throw e;}}return cloudSession.access_token;});}
-async function cloudSnapshot(){return {format:'soft-windows-complete-backup',version:1,createdAt:new Date().toISOString(),orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders};}
+async function cloudSnapshot(){return {format:'soft-windows-complete-backup',version:1,createdAt:new Date().toISOString(),orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders()};}
 async function cloudRead(token){return cloudRequest('/rest/v1/calculator_data?select=data,updated_at&user_id=eq.'+encodeURIComponent(cloudSession.user.id),'GET',undefined,token);}
 const syncKeys=['orders','stock','history','boxStock','boxHistory','financeOrders'];
-function syncValid(b){return b?.format==='soft-windows-complete-backup'&&b.version===1&&syncKeys.every(k=>Array.isArray(b[k]))&&b.orders.every(o=>o&&typeof o.id==='string'&&Array.isArray(o.drawings));}
+function validSaved(a){return Array.isArray(a)&&a.every(o=>o&&typeof o.id==='string'&&o.snapshot&&typeof o.snapshot.positions==='string')&&new Set(a.map(o=>o.id)).size===a.length;}
+function normalizeSaved(b){const confirmed=new Set(b.orders.map(o=>o.sourceDraftId).filter(Boolean));return {...b,savedOrders:(b.savedOrders||[]).filter(o=>!confirmed.has(o.id)).sort((a,b)=>a.id.localeCompare(b.id))};}
+async function mergeSaved(l,r,base){const lm=new Map(l.map(o=>[o.id,o])),rm=new Map(r.map(o=>[o.id,o])),bm=new Map(base||[]),out=[];for(const id of new Set([...lm.keys(),...rm.keys(),...bm.keys()])){const a=lm.get(id),b=rm.get(id),h=bm.get(id)||null,ah=a?await syncDigest(a):null,bh=b?await syncDigest(b):null;let v;if(ah===bh)v=a;else if(!base){if(a&&b)return null;v=a||b;}else if(ah===h)v=b;else if(bh===h)v=a;else return null;if(v)out.push(v);}return out;}
+async function savedHashes(a){return Promise.all(a.map(async o=>[o.id,await syncDigest(o)]));}
+function syncValid(b){return b?.format==='soft-windows-complete-backup'&&b.version===1&&syncKeys.every(k=>Array.isArray(b[k]))&&(b.savedOrders===undefined||validSaved(b.savedOrders))&&b.orders.every(o=>o&&typeof o.id==='string'&&Array.isArray(o.drawings));}
 function syncCanonical(key,value){if(value&&typeof value==='object'&&!Array.isArray(value)){return Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]]));}return value;}
 async function syncHash(b){const bytes=new TextEncoder().encode(JSON.stringify(syncKeys.map(k=>b[k]),syncCanonical));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');}
 function syncKey(){return 'softWindowSyncBase:v2:'+cloudSession.user.id;}
 function syncBase(){return safeGetItem(syncKey());}
 async function syncDigest(v){const bytes=new TextEncoder().encode(JSON.stringify(v,syncCanonical));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');}
 function syncPairs(b){const m=new Map();for(const k of ['orders','financeOrders'])for(const x of b[k]){if(!x||typeof x.id!=='string')throw Error('Некорректный номер заказа');if(!m.has(x.id))m.set(x.id,{});const pair=m.get(x.id);if(pair[k])throw Error('Повтор номера заказа');pair[k]=x;}return m;}
-async function syncMeta(b,h){const pairs=[];for(const [id,p] of syncPairs(b))pairs.push([id,await syncDigest(p)]);const fields={};for(const k of ['stock','boxStock','history','boxHistory'])fields[k]={hash:await syncDigest(b[k]),length:b[k].length};return {h,pairs,fields};}
+async function syncMeta(b,h){const pairs=[];for(const [id,p] of syncPairs(b))pairs.push([id,await syncDigest(p)]);const fields={};for(const k of ['stock','boxStock','history','boxHistory'])fields[k]={hash:await syncDigest(b[k]),length:b[k].length};return {h,pairs,fields,saved:await savedHashes(b.savedOrders||[])};}
 async function syncMark(h,b){const meta=JSON.stringify(await syncMeta(b,h));if(!safeSetItem(syncKey()+':merge8',meta))throw Error('Нет места для базы объединения');safeSetItem(syncKey(),h);if(syncBase()!==h)throw Error('Не удалось сохранить состояние синхронизации');}
 function syncMetaRead(h){try{const m=JSON.parse(safeGetItem(syncKey()+':merge8'));return m?.h===h?m:null;}catch{return null;}}
 async function syncMerge(local,remote,base){
@@ -3022,7 +3147,7 @@ async function syncApply(b,local){
  const key='softWindowBeforeSync';const backup=JSON.stringify(local);safeSetItem(key,backup);if(safeGetItem(key)!==backup)throw Error('Нет места для защитной копии. Синхронизация остановлена.');
  await archiveOperation('readwrite',store=>{store.clear();b.orders.forEach(o=>store.put(o));});
  stock=b.stock;history=b.history;boxStock=b.boxStock;boxHistory=b.boxHistory;financeOrders=b.financeOrders;
- saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();currentPlan=null;
+ saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();writeSavedOrders(b.savedOrders||[]);renderSavedOrders();saveDrawingDraft();currentPlan=null;
  document.getElementById('result').textContent='Данные обновлены из облака. Рассчитай смету заново.';
  await renderArchive();
 }
@@ -3031,26 +3156,36 @@ async function syncCycle(mode){
  if(cloudBusy||archiveWrites)return;cloudSession=readCloudSession();if(!cloudSession||!navigator.onLine)return;
  await cloudRun(async()=>{
  const token=await cloudToken(), rows=await cloudRead(token),row=rows[0];
- const local=await cloudSnapshot(), lh=await syncHash(local), base=syncBase();
+ const local=normalizeSaved(await cloudSnapshot()), lh=await syncHash(local), base=syncBase();
  if(row&&!syncValid(row.data))throw Error('Неверный формат облачной копии');
- const rh=row?await syncHash(row.data):null;
- if(lh===rh){await syncMark(lh,local);cloudStatus('Синхронизировано · '+new Date().toLocaleTimeString('ru-RU'));return;}
- let push=mode==='push',pull=mode==='pull';
- if(push||pull){if(!confirm(push?'Заменить облачную копию местной?':'Заменить местную копию облачной?'))return;downloadJson(push&&row?row.data:local,'До_синхронизации.json');}
- else if(!row&&!base){push=true;}
- else if(base&&rh===base){push=true;}
- else if(base&&lh===base&&row){pull=true;}
- else {
-  const merged=row&&base?await syncMerge(local,row.data,syncMetaRead(base)):null;
-  if(!merged){syncConflict();return;}
-  if(await syncHash(await cloudSnapshot())!==lh)throw Error('Местные данные изменились. Повторите проверку.');
-  const raw=JSON.stringify(local);if(!safeSetItem('softWindowBeforeSync',raw)||safeGetItem('softWindowBeforeSync')!==raw)throw Error('Нет места для защитной копии');
-  await syncWrite(token,row,merged);await syncApply(merged,local);await syncMark(await syncHash(merged),merged);
-  cloudStatus('Синхронизировано · заказы объединены · '+new Date().toLocaleTimeString('ru-RU'));return;
+ const rh=row?await syncHash(row.data):null, meta=syncMetaRead(base);
+ const remote=row?normalizeSaved(row.data):null;
+ let drafts=remote&&row.data.savedOrders!==undefined?await mergeSaved(local.savedOrders,remote.savedOrders,meta?.saved):local.savedOrders;
+ let target;
+ if(mode==='push'||mode==='pull'){
+  if(!confirm(mode==='push'?'Заменить облачную копию местной?':'Заменить местную копию облачной?'))return;
+  if(mode==='pull'&&!row)throw Error('В облаке нет копии');
+  downloadJson(mode==='push'&&row?row.data:local,'До_синхронизации.json');
+  target=mode==='push'?local:remote;
+  drafts=mode==='push'?local.savedOrders:(row.data.savedOrders===undefined?local.savedOrders:remote.savedOrders);
+ }else{
+  if(drafts===null){cloudStatus('Конфликт предварительных заказов. Автообмен остановлен. Сохраните полные копии обоих устройств.');return;}
+  if(lh===rh||(!row&&!base)||(base&&rh===base))target=local;
+  else if(base&&lh===base&&row)target=remote;
+  else target=row&&base?await syncMerge(local,remote,meta):null;
+  if(!target){syncConflict();return;}
  }
- if(await syncHash(await cloudSnapshot())!==lh)throw Error('Местные данные изменились. Повторите проверку.');
- if(push){await syncWrite(token,row,local);await syncMark(lh,local);}
- if(pull){if(!row)throw Error('В облаке нет копии');await syncApply(row.data,local);await syncMark(rh,row.data);}
+ target=normalizeSaved({...target,savedOrders:drafts});
+ const seen=new Set();for(const o of target.orders){if(o.sourceDraftId){if(seen.has(o.sourceDraftId)){cloudStatus('Конфликт: один предварительный заказ подтверждён дважды. Автообмен остановлен.');return;}seen.add(o.sourceDraftId);}}
+ const fingerprint=async b=>syncDigest([await syncHash(b),normalizeSaved(b).savedOrders]);
+ const original=await fingerprint(local), next=await fingerprint(target);
+ if(await fingerprint(await cloudSnapshot())!==original)throw Error('Местные данные изменились. Повторите проверку.');
+ const needsWrite=!row||row.data.savedOrders===undefined||await fingerprint(remote)!==next;
+ const needsApply=original!==next;
+ if(needsWrite||needsApply){const raw=JSON.stringify(local);if(!safeSetItem('softWindowBeforeSync',raw)||safeGetItem('softWindowBeforeSync')!==raw)throw Error('Нет места для защитной копии');}
+ if(needsWrite)await syncWrite(token,row,target);
+ if(needsApply){if(await syncHash(target)!==lh)await syncApply(target,local);else{writeSavedOrders(target.savedOrders);renderSavedOrders();saveDrawingDraft();}}
+ await syncMark(await syncHash(target),target);
  cloudStatus('Синхронизировано · '+new Date().toLocaleTimeString('ru-RU'));
  });
 }
