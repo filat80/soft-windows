@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор мягких окон · версия 8.4.12</title>
+<title>Калькулятор мягких окон · версия 8.4.16</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -135,7 +135,7 @@ th { background: #edf2f6; }
 <body>
 <div class="container">
 
-<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4.12</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4.12. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
+<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4.16</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4.16. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
 <div class="card" id="pwaPanel"><div id="pwaStatus" class="note" role="status">Подготовка автономного режима…</div><button class="primary" id="pwaInstall" type="button" hidden>Установить приложение</button><div class="note" id="pwaHint">В Chrome открой меню ⋮ → Установить приложение, если кнопка установки не появилась.</div></div>
 
 <div class="card">
@@ -225,7 +225,7 @@ th { background: #edf2f6; }
 
 <div class="card">
 <h2>Изделия в заказе</h2>
-<div class="fields" id="draftContacts"><label>Имя клиента<input id="draftClient"></label><label>Телефон<input id="draftPhone" type="tel"></label><label>Адрес<input id="draftAddress"></label></div><p id="draftEditing" class="note"></p><div id="positions"></div>
+<div class="fields" id="draftContacts"><label>Имя клиента<input id="draftClient"></label><label>Телефон<input id="draftPhone" type="tel"></label><label>Адрес<input id="draftAddress"></label></div><button type="button" class="secondary" id="currentPhotoButton" onclick="openObjectPhotos('current')">Фотографии объекта (0)</button><p id="draftEditing" class="note"></p><div id="positions"></div>
 
 <button class="secondary" onclick="addPosition()">
 + Добавить проём
@@ -1030,6 +1030,45 @@ function addCut(b){b.previousElementSibling.insertAdjacentHTML('beforeend',`<div
 function updateCut(el){const c=el.closest('.cut-item'),side=el.value==='side';c.querySelector('.cut-location').innerHTML=side?'<option value="top">Верх</option><option value="bottom">Низ</option><option value="left">Левая сторона</option><option value="right">Правая сторона</option>':'<option value="tl">Верхний левый</option><option value="tr">Верхний правый</option><option value="bl">Нижний левый</option><option value="br">Нижний правый</option>';c.querySelector('.cut-offset-wrap').classList.toggle('hidden',!side);railingChanged();}
 function cutRects(p,w,h,shape){const items=[...p.querySelectorAll('.cut-item')];if(items.length&&shape!=='rectangle')throw Error('Вырезы в этой версии доступны только для прямоугольных изделий.');const out=[];for(const c of items){const k=c.querySelector('.cut-location').value,a=Number(c.querySelector('.cut-width').value),b=Number(c.querySelector('.cut-depth').value),o=Number(c.querySelector('.cut-offset').value);if(![a,b].every(v=>Number.isInteger(v)&&v>0))throw Error('Укажи положительные размеры выреза в мм.');let r;switch(k){case 'tl':r=[0,0,a,b];break;case 'tr':r=[w-a,0,w,b];break;case 'bl':r=[0,h-b,a,h];break;case 'br':r=[w-a,h-b,w,h];break;case 'top':r=[o,0,o+a,b];break;case 'bottom':r=[o,h-b,o+a,h];break;case 'left':r=[0,o,b,o+a];break;case 'right':r=[w-b,o,w,o+a];break;default:throw Error('Неизвестный тип выреза');}if(r[0]<0||r[1]<0||r[2]>w||r[3]>h||r[2]-r[0]>=w||r[3]-r[1]>=h||(['top','bottom','left','right'].includes(k)&&(!Number.isInteger(o)||o<=0||o+a>= (['top','bottom'].includes(k)?w:h))))throw Error('Вырез выходит за габариты изделия.');if(out.some(s=>r[0]<=s[2]&&r[2]>=s[0]&&r[1]<=s[3]&&r[3]>=s[1]))throw Error('Вырезы пересекаются или соприкасаются.');out.push(r);}return out;}
 // Обход границы оставшихся прямоугольных ячеек; внутренние рёбра взаимно уничтожаются.
+// Контур в порядке: верхний левый, верхний правый, нижний правый, нижний левый.
+function shapedCuts(position,points){
+ const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}), sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), mul=(a,t)=>({x:a.x*t,y:a.y*t}), cross=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y), unit=a=>mul(a,1/len(a));
+ const edges=points.map((a,i)=>sub(points[(i+1)%4],a));const sign=Math.sign(cross(edges[0],edges[1]));
+ if(!sign||edges.some((e,i)=>cross(e,edges[(i+1)%4])*sign<=0))throw Error('Для вырезов нужен выпуклый четырёхугольник.');
+ const inside=p=>edges.every((e,i)=>cross(e,sub(p,points[i]))*sign>=-1e-6);
+ const corners=Array(4).fill(null), sides=Array.from({length:4},()=>[]), records=[];
+ for(const c of position.querySelectorAll('.cut-item')){
+ const k=c.querySelector('.cut-location').value,a=Number(c.querySelector('.cut-width').value),b=Number(c.querySelector('.cut-depth').value),o=Number(c.querySelector('.cut-offset').value);
+ if(![a,b].every(v=>Number.isInteger(v)&&v>0))throw Error('Укажи положительные размеры выреза в мм.');
+ let poly, i=['tl','tr','br','bl'].indexOf(k);
+ if(i>=0){const prev=(i+3)%4, horizontal=i%2===0?a:b, vertical=i%2===0?b:a;const before=vertical,after=horizontal;
+ if(corners[i]||before>=len(edges[prev])||after>=len(edges[i]))throw Error('Угловой вырез выходит за габариты или повторяется.');
+ const v=points[i],p=add(v,mul(unit(edges[prev]),-before)),q=add(v,mul(unit(edges[i]),after)),r=add(p,sub(q,v));poly=[v,p,r,q];corners[i]={before,after,path:[p,r,q]};
+ }else{i=['top','right','bottom','left'].indexOf(k);if(i<0)throw Error('Неизвестная сторона выреза.');const L=len(edges[i]);if(!Number.isInteger(o)||o<=0||o+a>=L)throw Error('Вырез выходит за пределы стороны.');const t=i>=2?L-o-a:o,u=unit(edges[i]),n={x:-u.y*sign,y:u.x*sign},p=add(points[i],mul(u,t)),q=add(p,mul(u,a)),r=add(p,mul(n,b)),z=add(q,mul(n,b));poly=[p,r,z,q];sides[i].push({start:t,end:t+a,path:poly});}
+ if(!poly.every(inside))throw Error('Вырез выходит за контур изделия.');
+ // Разделяющая ось для выпуклых многоугольников; касание также запрещено.
+ const separated=(p,q)=>[p,q].some(v=>v.some((x,j)=>{const e=sub(v[(j+1)%v.length],x),n={x:-e.y,y:e.x},proj=z=>z.x*n.x+z.y*n.y,A=p.map(proj),B=q.map(proj);return Math.max(...A)<Math.min(...B)-1e-6||Math.max(...B)<Math.min(...A)-1e-6;}));
+ if(records.some(r=>!separated(r.poly,poly)))throw Error('Вырезы пересекаются или соприкасаются.');records.push({k,a,b,o,poly});
+ }
+ const contour=[];for(let i=0;i<4;i++){const L=len(edges[i]),next=corners[(i+1)%4];if((corners[i]?.after||0)+(next?.before||0)>=L)throw Error('Вырезы перекрывают сторону.');contour.push(...(corners[i]?.path||[points[i]]));for(const c of sides[i].sort((a,b)=>a.start-b.start)){if(c.start<=(corners[i]?.after||0)||c.end>=L-(next?.before||0))throw Error('Вырезы перекрывают сторону.');contour.push(...c.path);}}
+ return {records,contour,points};
+}
+function shapedCutGraphic(cuts,P,scale,borders,id){const path=cuts.contour.map((p,i)=>{const q=P(p);return (i?'L':'M')+q.x+' '+q.y;}).join(' ')+' Z',clip='cut-clip-'+id,band=Math.min(...Object.values(borders))*scale*2;
+ const points=cuts.points.map(P), center=points.reduce((a,p)=>({x:a.x+p.x/4,y:a.y+p.y/4}),{x:0,y:0});
+ const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}), add=(a,b,t)=>({x:a.x+b.x*t,y:a.y+b.y*t});
+ const unit=(a,b)=>{const d=sub(b,a),l=Math.hypot(d.x,d.y)||1;return {x:d.x/l,y:d.y/l};};
+ const outward=(a,b)=>{const u=unit(a,b),n={x:-u.y,y:u.x};return (center.x-a.x)*n.x+(center.y-a.y)*n.y>0?{x:-n.x,y:-n.y}:n;};
+ const color='#805020', lanes=[0,0,0,0];
+ function dim(a,b,side,value,extra=0){const u=unit(a,b),n=outward(points[side],points[(side+1)%4]),dist=62+lanes[side]*25+extra;const A=add(a,n,dist),B=add(b,n,dist),small=Math.hypot(B.x-A.x,B.y-A.y)<65;
+ const line=(p,q)=>`M ${p.x} ${p.y} L ${q.x} ${q.y}`;
+ const arrow=(p,v)=>{const q=add(p,v,6),w={x:-v.y,y:v.x},l=add(q,w,2.5),r=add(q,w,-2.5);return `<path d="M ${p.x} ${p.y} L ${l.x} ${l.y} L ${r.x} ${r.y} Z" fill="${color}"/>`;};
+ const neg={x:-u.x,y:-u.y},start=small?add(A,u,-12):A,end=small?add(B,u,12):B;
+ const mid=small?add(B,u,19):add(A,u,Math.hypot(B.x-A.x,B.y-A.y)/2),t=add(mid,n,8);let angle=Math.atan2(u.y,u.x)*180/Math.PI;if(angle>90)angle-=180;if(angle< -90)angle+=180;
+ return `<g class="cut-dimension"><path d="${line(a,add(A,n,5))} ${line(b,add(B,n,5))}" stroke="${color}" stroke-opacity=".55" stroke-width=".8" fill="none"/><path d="${line(start,end)}" stroke="${color}" fill="none"/>${arrow(A,small?neg:u)}${arrow(B,small?u:neg)}<text x="${t.x}" y="${t.y}" transform="rotate(${angle} ${t.x} ${t.y})" dominant-baseline="central" text-anchor="${small?(u.x<-.01||Math.abs(u.x)<.01&&u.y<0?'end':'start'):'middle'}" font-size="12" fill="${color}" stroke="white" stroke-width="2" paint-order="stroke">${value} мм</text></g>`;
+ }
+ const labels=cuts.records.map(r=>{const p=r.poly.map(P),i=['tl','tr','br','bl'].indexOf(r.k);if(i>=0){const prev=(i+3)%4;const out=dim(p[0],p[1],prev,i%2===0?r.b:r.a)+dim(p[0],p[3],i,i%2===0?r.a:r.b);lanes[prev]++;lanes[i]++;return out;}
+ const side=['top','right','bottom','left'].indexOf(r.k),adj=(side+1)%4,origin=points[side<2?side:(side+1)%4],near=side<2?p[0]:p[3];const out=dim(p[0],p[3],side,r.a)+dim(origin,near,side,r.o,22)+dim(p[3],p[2],adj,r.b);lanes[side]+=2;lanes[adj]++;return out;}).join('');
+ return {clip,labels,base:`<defs><clipPath id="${clip}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="#f9fcff"/><path d="${path}" fill="none" stroke="#e9f4fc" stroke-width="${band*2}" clip-path="url(#${clip})"/><path d="${path}" fill="none" stroke="#1769aa" stroke-width="2.5"/>`};}
 function cutContour(w,h,rs){const xs=[...new Set([0,w,...rs.flatMap(r=>[r[0],r[2]])])].sort((a,b)=>a-b),ys=[...new Set([0,h,...rs.flatMap(r=>[r[1],r[3]])])].sort((a,b)=>a-b),edges=new Map();const key=p=>p.join(',');function edge(a,b){const rev=key(b)+'>'+key(a);if(edges.has(rev))edges.delete(rev);else edges.set(key(a)+'>'+key(b),[a,b]);}for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){const a=xs[i],b=ys[j],c=xs[i+1],d=ys[j+1];if(rs.some(r=>a>=r[0]&&c<=r[2]&&b>=r[1]&&d<=r[3]))continue;const q=[[a,b],[c,b],[c,d],[a,d]];q.forEach((p,k)=>edge(p,q[(k+1)%4]));}const by=new Map([...edges.values()].map(e=>[key(e[0]),e[1]]));const first=edges.values().next().value[0],pts=[first];let p=by.get(key(first));while(key(p)!==key(first)){pts.push(p);if(pts.length>edges.size)throw Error('Некорректный контур вырезов');p=by.get(key(p));}if(pts.length!==edges.size)throw Error('Вырезы разделяют изделие');return pts.filter((p,i)=>{const a=pts[(i+pts.length-1)%pts.length],b=pts[(i+1)%pts.length];return !(a[0]===p[0]&&p[0]===b[0]||a[1]===p[1]&&p[1]===b[1]);});}
 function cutGraphic(rs,w,h,x,y,s,borders,id){const pts=cutContour(w,h,rs),path=pts.map((p,i)=>(i?'L':'M')+(x+p[0]*s)+' '+(y+p[1]*s)).join(' ')+' Z';const band=Math.min(...Object.values(borders))*s*2;const clip='cut-clip-'+id;const labels=rs.map((r,i)=>{const [a,b,c,d]=r;const X=v=>x+v*s,Y=v=>y+v*s;const left=a===0,right=c===w,top=b===0,bottom=d===h;const row=i*30;const hy=top?y-65-row:bottom?y+h*s+85+row:y-65-row;const vx=left?x-80-row:x+w*s+45+row;const color='#805020';
 function dim(p,q,vertical,at,value){const u=vertical?Y(p):X(p),v=vertical?Y(q):X(q),mid=(u+v)/2;const label=value+' мм';const small=v-u<Math.max(36,label.length*7+18);const line=(a,b)=>vertical?`M ${at} ${a} V ${b}`:`M ${a} ${at} H ${b}`;const ext=vertical?`M ${X(left?0:w)} ${u} H ${at+5} M ${X(left?0:w)} ${v} H ${at+5}`:`M ${u} ${Y(top?0:bottom?h:0)} V ${at-5} M ${v} ${Y(top?0:bottom?h:0)} V ${at-5}`;const arrow=`url(#arrow-${id})`;const shaft=(d,markers='')=>`<path d="${d}" stroke="${color}" stroke-width="1" fill="none" ${markers}/>`;const arrows=small?shaft(line(u-15,u),`marker-end="${arrow}"`)+shaft(line(v+15,v),`marker-end="${arrow}"`)+shaft(line(u,v)):shaft(line(u,v),`marker-start="${arrow}" marker-end="${arrow}"`);const tx=vertical?at+10:small?v+19:mid,ty=vertical?(small?u-19:mid):at-6;return `<path d="${ext}" stroke="${color}" stroke-opacity=".55" stroke-width=".8" fill="none"/>${arrows}<text x="${tx}" y="${ty}" ${vertical?`transform="rotate(-90 ${tx} ${ty})"`:''} text-anchor="${small?'start':'middle'}" font-size="12" fill="${color}" stroke="white" stroke-width="2" paint-order="stroke">${label}</text>`;}
@@ -1556,7 +1595,7 @@ function drawingZigzag(a,b,amplitude=2.4,spacing=5) {
 }
 
 function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [], dripWidthMm = 0, openingType = "fixed", bordersMm = {left:50,right:50,top:50,bottom:50}, lowerEyelets = false, hasBox = false, hasPipe = false, shape = "rectangle", rightHeightMm = heightMm, horizontalSide = "bottom", customGeometry = null, railingHeight = 0, cuts = []) {
-    if (shape === "arbitrary" && customGeometry) return makeArbitraryDrawing(number,widthMm,heightMm,rightHeightMm,quantity,zippersData,dripWidthMm,openingType,bordersMm,lowerEyelets,hasBox,hasPipe,customGeometry,railingHeight);
+    if (shape === "arbitrary" && customGeometry) return makeArbitraryDrawing(number,widthMm,heightMm,rightHeightMm,quantity,zippersData,dripWidthMm,openingType,bordersMm,lowerEyelets,hasBox,hasPipe,customGeometry,railingHeight,cuts);
     const maxHeight = Math.max(heightMm, rightHeightMm);
     const scale = Math.min(440 / widthMm, 275 / maxHeight);
     const rectW = widthMm * scale, maxH = maxHeight * scale;
@@ -1579,7 +1618,7 @@ function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [
     function eyeletLine(side) {
         const vertical = side === "left" || side === "right";
         const spanMm = vertical ? (side === "left" ? heightMm : rightHeightMm) : widthMm;
-        const count = Math.max(2, Math.ceil(spanMm / 350) + 1);
+        const count = 4;
         const band = side === "left" ? lB : side === "right" ? rB : side === "top" ? tB : bB;
         const {rx,ry}=uniformEyeletSize(vertical);
         return Array.from({length:count},(_,i)=>{
@@ -1597,7 +1636,7 @@ function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [
         for(const side of ['left','right',...(openingType==='removable'?['top']:[]),...(lowerEyelets?['bottom']:[])]){
             const vertical=side==='left'||side==='right';
             const spanMm=vertical?(side==='left'?heightMm:rightHeightMm):widthMm;
-            const count=Math.max(2,Math.ceil(spanMm/350)+1);
+            const count=4;
             for(let i=0;i<count;i++){
                 const t=.07+.86*i/(count-1);
                 obstacles.push({x:vertical?(side==='left'?x+lB/2:x+rectW-rB/2):x+rectW*t,
@@ -1654,12 +1693,12 @@ function makeOpeningDrawing(number, widthMm, heightMm, quantity, zippersData = [
     const dripDepth=dripWidthMm>0 ? Math.max(7,Math.min(30,dripWidthMm*scale)) : 0;
     const drip=dripWidthMm>0 ? `<path d="M ${point(x,leftBottom)} L ${point(x+rectW,rightBottom)} L ${point(x+rectW+12,rightBottom+dripDepth)} L ${point(x-12,leftBottom+dripDepth)} Z" fill="#dce9f3" stroke="#1769aa" stroke-width="1.8"/><text x="${x+rectW/2}" y="${midBottom+dripDepth+18}" text-anchor="middle" font-size="12">Отлив ${dripWidthMm} мм</text>` : "";
     const pockets=`${hasBox ? `<text x="600" y="18" text-anchor="end" font-size="12">карман под бокс сквозной</text><path d="M 510 23 L ${x+rectW*.77} ${topAt(.77)+tB/2}" fill="none" stroke="#455a70" stroke-width="1.3" marker-end="url(#pocket-arrow-${number})"/>` : ""}${hasPipe ? `<text x="600" y="424" text-anchor="end" font-size="12">карман сквозной</text><path d="M 520 409 L ${x+rectW*.77} ${bottomAt(.77)-bB/2}" fill="none" stroke="#455a70" stroke-width="1.3" marker-end="url(#pocket-arrow-${number})"/>` : ""}`;
-    const cg=cuts.length?cutGraphic(cuts,widthMm,heightMm,x,leftTop,scale,bordersMm,number):null;
+    const cg=cuts.records?shapedCutGraphic(cuts,p=>({x:x+p.x*scale,y:y+p.y*scale}),scale,bordersMm,number):cuts.length?cutGraphic(cuts,widthMm,heightMm,x,leftTop,scale,bordersMm,number):null;
     const dimY=Math.min(leftTop,rightTop)-27;
     const leftDimX=x-30,rightDimX=x+rectW+30;
     const leftMid=(leftTop+leftBottom)/2,rightMid=(rightTop+rightBottom)/2;
     return `<div class="drawing-item"><h3>Проём №${number} — ${quantity} шт.</h3>
-      <svg viewBox="${cg?`${-80-cuts.length*30} ${-60-cuts.length*30} ${780+cuts.length*60} ${580+cuts.length*60}`:"0 0 620 450"}" role="img" aria-label="Чертёж проёма №${number}" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="${cuts.records?`${-100-cuts.records.length*45} ${-100-cuts.records.length*45} ${820+cuts.records.length*90} ${650+cuts.records.length*90}`:cg?`${-80-cuts.length*30} ${-60-cuts.length*30} ${780+cuts.length*60} ${580+cuts.length*60}`:"0 0 620 450"}" role="img" aria-label="Чертёж проёма №${number}" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="arrow-${number}" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M 0 0 L 7 3.5 L 0 7 z" fill="#455a70"/></marker><marker id="pocket-arrow-${number}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M 0 0 L 7 3.5 L 0 7 z" fill="#455a70"/></marker></defs>
         ${cg?cg.base:`<path d="${outline}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/><path d="${inner}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.8"/>`}
         <g font-family="Arial" fill="#243447" ${cg?`clip-path="url(#${cg.clip})"`:""}>${eyelets}${zippers}${labels}${offsetDimensions.join("")}${railingDrawing([{x,y:leftBottom},{x:x+rectW,y:rightBottom},{x:x+rectW,y:rightTop},{x,y:leftTop}],scale,railingHeight)}</g>${drip}${pockets}${cg?cg.labels:""}
@@ -1679,7 +1718,7 @@ function markDrawingStale() {
     }
 }
 
-function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,borders,lowerEyelets,hasBox,hasPipe,geo,railingHeight=0) {
+function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,borders,lowerEyelets,hasBox,hasPipe,geo,railingHeight=0,cuts=[]) {
     const pts=geo.points, xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
     const minX=Math.min(...xs), maxY=Math.max(...ys), minY=Math.min(...ys);
     const scale=Math.min(390/geo.width,270/geo.height);
@@ -1711,7 +1750,7 @@ function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,b
     }
     const inset=edges.map((e,i)=>intersection(edges[(i+3)%4],e));
     const eyelet=(edgeIndex)=>{
-        const e=edges[edgeIndex],count=Math.max(2,Math.ceil(e.len/(350*scale))+1);
+        const e=edges[edgeIndex],count=4;
         const vertical=edgeIndex===1||edgeIndex===3;
         const {rx,ry}=uniformEyeletSize(vertical);
         return Array.from({length:count},(_,i)=>{
@@ -1726,7 +1765,7 @@ function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,b
     const arbObstacles=[];
     if(showSideEyelets){
         for(const ei of [3,1,...(openingType==='removable'?[2]:[]),...(lowerEyelets?[0]:[])]){
-            const e=edges[ei],count=Math.max(2,Math.ceil(e.len/(350*scale))+1);
+            const e=edges[ei],count=4;
             for(let j=0;j<count;j++){
                 const p=mid(e.a,e.b,.07+.86*j/(count-1));
                 arbObstacles.push({x:p.x+e.nx*e.depth/2,y:p.y+e.ny*e.depth/2,rx:5,ry:6});
@@ -1807,7 +1846,8 @@ function makeArbitraryDrawing(number,w,hL,hR,quantity,zippers,drip,openingType,b
         }).join('');
         return zip+dim+extra;
     }).join('');
-    return `<div class="drawing-item"><h3>Проём №${number} — ${quantity} шт.</h3><svg viewBox="0 0 620 430" role="img" aria-label="Чертёж произвольного четырёхугольника №${number}" xmlns="http://www.w3.org/2000/svg">${pocketDefs}${dash}<polygon points="${poly}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/><polygon points="${inset.map(p=>p.x+','+p.y).join(' ')}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.5"/>${dripDrawing}${dimensions}${deviationLabels}${pockets}<g class="drawing-eyelets" fill="none" stroke="none">${eyelets}</g>${arbZippers}${borderLabels}${railingDrawing(pp,scale,railingHeight)}<text x="300" y="416" text-anchor="middle" font-size="12" fill="#52677a">Пунктир — линии лазерного уровня; отклонения в мм</text></svg><div class="drawing-actions"><button type="button" class="secondary" onclick="downloadDrawing(this)">Скачать PNG</button><button type="button" class="secondary" onclick="shareDrawing(this)">Поделиться</button></div><p class="note">Произвольный четырёхугольник. Габарит для расчёта: ${Math.round(geo.width)} × ${Math.round(geo.height)} мм. ${eyeletNote} Молний: ${zippers.length}. ${drip?'Отлив '+drip+' мм.':''} Контур построен по замерам. Ширина окантовки указана на чертеже.</p></div>`;
+    const cg=cuts.records?shapedCutGraphic(cuts,P,scale,borders,number):null;
+    return `<div class="drawing-item"><h3>Проём №${number} — ${quantity} шт.</h3><svg viewBox="${cg?`${-100-cuts.records.length*45} ${-100-cuts.records.length*45} ${820+cuts.records.length*90} ${630+cuts.records.length*90}`:'0 0 620 430'}" role="img" aria-label="Чертёж произвольного четырёхугольника №${number}" xmlns="http://www.w3.org/2000/svg">${pocketDefs}${dash}${cg?cg.base:`<polygon points="${poly}" fill="#e9f4fc" stroke="#1769aa" stroke-width="2.5"/><polygon points="${inset.map(p=>p.x+','+p.y).join(' ')}" fill="#f9fcff" stroke="#1769aa" stroke-width="1.5"/>`}${dripDrawing}${dimensions}${deviationLabels}${pockets}<g ${cg?`clip-path="url(#${cg.clip})"`:""}><g class="drawing-eyelets" fill="none" stroke="none">${eyelets}</g>${arbZippers}${borderLabels}${railingDrawing(pp,scale,railingHeight)}</g>${cg?cg.labels:""}<text x="300" y="416" text-anchor="middle" font-size="12" fill="#52677a">Пунктир — линии лазерного уровня; отклонения в мм</text></svg><div class="drawing-actions"><button type="button" class="secondary" onclick="downloadDrawing(this)">Скачать PNG</button><button type="button" class="secondary" onclick="shareDrawing(this)">Поделиться</button></div><p class="note">Произвольный четырёхугольник. Габарит для расчёта: ${Math.round(geo.width)} × ${Math.round(geo.height)} мм. ${eyeletNote} Молний: ${zippers.length}. ${drip?'Отлив '+drip+' мм.':''} Контур построен по замерам. Ширина окантовки указана на чертеже.</p></div>`;
 }
 
 // РАСЧЁТ СМЕТЫ
@@ -2097,12 +2137,15 @@ function calculateInternal() {
         if(position.querySelector('.railing-choice').value==='yes' && (!Number.isInteger(railingHeight)||railingHeight<=0||railingHeight>=height)){
             alert(`Проём №${i+1}: укажи высоту перил в мм, больше нуля и меньше высоты левой стороны.`);return;
         }
-        const cuts=cutRects(position,width,height,shape);
-        const cutCost=cuts.length*cutPrice*quantity;cutsTotal+=cutCost;
+        const hasCuts=position.querySelectorAll('.cut-item').length>0;
+        const maxH=Math.max(height,rightHeight),lt=horizontalSide==='top'?0:maxH-height,rt=horizontalSide==='top'?0:maxH-rightHeight;
+        const cuts=shape==='rectangle'||!hasCuts?cutRects(position,width,height,shape):shapedCuts(position,shape==='arbitrary'?[customGeometry.points[3],customGeometry.points[2],customGeometry.points[1],customGeometry.points[0]]:[{x:0,y:lt},{x:width,y:rt},{x:width,y:rt+rightHeight},{x:0,y:lt+height}]);
+        const cutCount=cuts.records?cuts.records.length:cuts.length;
+        const cutCost=cutCount*cutPrice*quantity;cutsTotal+=cutCost;
         const rateField=position.querySelector('.supplier-rate'), rateRaw=rateField.value.trim()||document.getElementById(material==='pvc'?'supplierPvc':'supplierScreen').value.trim();
         const supplierRate=Number(rateRaw);if(!rateRaw||rateField.validity.badInput||!Number.isFinite(supplierRate)||supplierRate<0)throw Error('Проверь закупочную цену проёма №'+(i+1));
         supplierLines.push({area:manufacturingArea,material,rate:supplierRate,extras:zipperCost+strapCost+cutCost});
-        drawings += makeOpeningDrawing(i + 1, width, height, quantity, zippersData, dripWidthMm, opening, bordersMm, lowerEyelets, box === "yes", pipe === "yes", shape, rightHeight, horizontalSide, customGeometry, railingHeight,cuts).replace('</p></div>', ` ${strapCaption(strapCount, quantity)} ${cuts.length?"Вырезы: "+cuts.map(r=>(r[2]-r[0])+" × "+(r[3]-r[1])+" мм").join("; "):""}</p></div>`);
+        drawings += makeOpeningDrawing(i + 1, width, height, quantity, zippersData, dripWidthMm, opening, bordersMm, lowerEyelets, box === "yes", pipe === "yes", shape, rightHeight, horizontalSide, customGeometry, railingHeight,cuts).replace('</p></div>', ` ${strapCaption(strapCount, quantity)} ${cutCount?"Вырезы: "+(cuts.records?cuts.records.map(r=>r.a+" × "+r.b+" мм"):cuts.map(r=>(r[2]-r[0])+" × "+(r[3]-r[1])+" мм")).join("; "):""}</p></div>`);
 
         rows += `
             <tr>
@@ -2119,7 +2162,7 @@ function calculateInternal() {
                 <td>${box === "yes" ? "Да" : "Нет"}</td>
                 <td>${zipperCount ? zipperCount + " шт./окно (" + zipperLengths.map(x => x.toFixed(2) + " м").join(" + ") + ") × " + quantity + " / " + Math.round(zipperCost).toLocaleString("ru-RU") + " ₽" : "Нет"}</td>
                 <td>${strapsNeeded ? strapCount + " шт./окно × " + quantity + " / " + Math.round(strapCost).toLocaleString("ru-RU") + " ₽" : "Нет"}</td>
-                <td>${cuts.length} шт./окно / ${Math.round(cutCost)} ₽</td>
+                <td>${cutCount} шт./окно / ${Math.round(cutCost)} ₽</td>
             </tr>
         `;
     }
@@ -2228,7 +2271,7 @@ function calculateInternal() {
         </table>
         <h2>Чертежи изделий</h2>
         <p class="note">Размеры указаны в миллиметрах. Пока показан только прямоугольный контур без дополнительных элементов.</p>
-        <div class="drawing-actions"><button type="button" class="primary" onclick="printAllDrawings()">Просмотр / печать А4 (4 на листе)</button><button type="button" class="secondary" onclick="downloadAllDrawings()">Скачать все чертежи PDF</button><button type="button" class="secondary" onclick="shareAllDrawings()">Поделиться всеми</button></div><p class="note">PDF: по 4 проёма на лист А4. На Android файл откроется в просмотрщике PDF или сохранится для открытия в приложении «Файлы».</p><div class="drawings-grid">${drawings}</div>
+        <div class="drawing-actions"><button type="button" class="primary" onclick="printAllDrawings()">Просмотр / печать А4 (4 на листе)</button><button type="button" class="secondary" onclick="downloadAllDrawings()">Скачать все чертежи PDF</button><button type="button" class="secondary" onclick="shareAllDrawings()">Поделиться всеми PDF и фото</button></div><p class="note">PDF: по 4 проёма на лист А4. На Android файл откроется в просмотрщике PDF или сохранится для открытия в приложении «Файлы».</p><div class="drawings-grid">${drawings}</div>
         <h3>Итог для клиента</h3>
         <p>Изготовление: <b>${money(manufacturingTotal)}</b></p>
         <p>Монтаж: <b>${money(installationTotal)}</b></p>
@@ -2285,7 +2328,7 @@ async function confirmOrder() {
  const name=prompt('Имя клиента или объект:', document.getElementById('draftClient').value);if(name===null)return; document.getElementById('draftClient').value=name;
  const plan=currentPlan;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;
  let f;
- try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);currentPlan=null; if(activeSavedId){try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==activeSavedId));}catch(e){alert('Заказ подтверждён, но предварительную копию не удалось удалить. Не подтверждай её повторно.');} activeSavedId=null;renderSavedOrders();}document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';saveDrawingDraft();}
+ try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);draftPhotos=[];currentPlan=null; if(activeSavedId){try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==activeSavedId));}catch(e){alert('Заказ подтверждён, но предварительную копию не удалось удалить. Не подтверждай её повторно.');} activeSavedId=null;renderSavedOrders();}updatePhotoCount();document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';saveDrawingDraft();}
  catch(e){if(f){financeOrders=financeOrders.filter(x=>x.id!==f.id);saveFinanceOrders();}alert(e.message);}
  finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}
 }
@@ -2469,7 +2512,7 @@ function importFinanceBackup(event) {
 function resetCalculator() {
     if (!confirm("Очистить все позиции заказа?")) return;
     try { localStorage.removeItem(DRAWING_DRAFT_KEY); } catch(e) {}
-    activeSavedId=null; for(const id of ["draftClient","draftPhone","draftAddress"])document.getElementById(id).value=""; renderSavedOrders();
+    draftPhotos=[];activeSavedId=null; for(const id of ["draftClient","draftPhone","draftAddress"])document.getElementById(id).value=""; renderSavedOrders();
 
     currentPlan = null;
     document.getElementById("positions").innerHTML = "";
@@ -2544,7 +2587,7 @@ async function allArchivedOrders(){
  });
 }
 function archiveFormSnapshot(){
- const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions') && el.id && el.type!=='file' && !el.closest('#cloudPanel') && !el.closest('#kpOverlay'));
+ const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions') && el.id && el.type!=='file' && !el.closest('#cloudPanel') && !el.closest('#kpOverlay') && !el.closest('#photoOverlay') && !el.closest('#shareFilesOverlay'));
  const clone=document.getElementById('positions').cloneNode(true);
  const originals=document.querySelectorAll('#positions input,#positions select,#positions textarea');
  const copies=clone.querySelectorAll('input,select,textarea');
@@ -2566,7 +2609,7 @@ async function archiveConfirmedOrder(financeOrder,plan){
  }));
  const record={
   version:1,id:financeOrder.id,createdAt:financeOrder.createdAt,
-  client:financeOrder.client||'',phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,sourceDraftId:activeSavedId,
+  client:financeOrder.client||'',phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,sourceDraftId:activeSavedId,photos:activeSavedId?(readSavedOrders().find(o=>o.id===activeSavedId)?.photos||[]):draftPhotos,
   total:financeOrder.total,openings:drawings.length,
   snapshot,drawings,kpParts:kpParts(plan),
   stockBefore:plan.stockBefore,stockAfter:stock.map(x=>({...x})),
@@ -2610,6 +2653,7 @@ async function renderArchive(){
     <div class="note">${escapeHtml(o.phone||'')} ${escapeHtml(o.address||'')}</div>
     <div class="drawing-actions">
      <button class="secondary" onclick="supplierSetup('${o.id}')">Расчёт поставщика / в производство</button><button class="secondary" onclick="openArchiveKP('${o.id}')">Сформировать КП</button>
+     <button class="secondary" onclick="openObjectPhotos('archive','${o.id}')">Фотографии объекта (${(o.photos||[]).length})</button>
      <button class="secondary" onclick="openCut83('${o.id}')">Карта раскроя</button>
      <button class="secondary" onclick="viewArchiveOrder('${o.id}')">Открыть чертежи</button>
      <button class="secondary" onclick="editArchiveContact('${o.id}')">Контакты / адрес</button>
@@ -2723,11 +2767,11 @@ function archivedDrawingCaption(order,d){
 async function viewArchiveOrder(id){
  const o=await archiveById(id);if(!o)return;
  const container=document.getElementById('archivePreview')||document.createElement('div');
- container.id='archivePreview';container.className='card';
+ container.id='archivePreview';container.className='card';container.dataset.orderId=id;
  container.innerHTML=`<h2>Заказ ${escapeHtml(o.id)} — ${escapeHtml(o.client||'Без имени')}</h2>
  <p class="note">${escapeHtml(archiveDate(o.createdAt))} · ${Number(o.total||0).toLocaleString('ru-RU')} ₽ · ${escapeHtml(o.phone||'')} · ${escapeHtml(o.address||'')}</p>
  <p class="note">Сохранённый склад: труба ${o.stockAfter?.length||0} кусков, бокс ${o.boxStockAfter?.length||0} кусков. Это исторический снимок, текущий склад не меняется.</p>
- <div class="drawing-actions"><button class="secondary" type="button" onclick="document.getElementById('archivePreview').remove()">Закрыть просмотр</button> <button type="button" class="secondary" onclick="downloadAllDrawings('archivePreview')">Скачать все PDF</button> <button type="button" class="secondary" onclick="shareAllDrawings('archivePreview')">Поделиться всеми PDF</button> <button type="button" class="secondary" onclick="printAllDrawings('archivePreview')">Печать</button></div>
+ <div class="drawing-actions"><button class="secondary" type="button" onclick="document.getElementById('archivePreview').remove()">Закрыть просмотр</button> <button type="button" class="secondary" onclick="downloadAllDrawings('archivePreview')">Скачать все PDF</button> <button type="button" class="secondary" onclick="shareAllDrawings('archivePreview')">Поделиться всеми PDF и фото</button> <button type="button" class="secondary" onclick="printAllDrawings('archivePreview')">Печать</button></div>
  <div class="drawings-grid">${(o.drawings||[]).map(d=>`<div class="drawing-item"><h3>${escapeHtml(d.title)}</h3>${d.svg}<div class="drawing-actions"><button type="button" class="secondary" onclick="downloadDrawing(this)">Скачать PNG</button><button type="button" class="secondary" onclick="shareDrawing(this)">Поделиться</button></div><p class="note">${escapeHtml(archivedDrawingCaption(o,d))}</p></div>`).join('')}</div>`;
  document.getElementById('archiveSection').after(container);
  container.scrollIntoView({behavior:'smooth',block:'start'});
@@ -2736,7 +2780,7 @@ async function repeatArchiveOrder(id){
  const o=await archiveById(id);if(!o||!o.snapshot)return;
  if(!confirm('Загрузить копию заказа в калькулятор? Текущий незавершённый расчёт будет заменён. Склады не изменятся.'))return;
  const d=o.snapshot;
- activeSavedId=null;renderSavedOrders();
+ draftPhotos=[];activeSavedId=null;renderSavedOrders();
  resetMountRates();
  document.getElementById('positions').innerHTML=d.positions;
  positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
@@ -2762,7 +2806,7 @@ function downloadJson(data,name){
 async function exportCompleteBackup(){
  try{
   const backup={format:'soft-windows-complete-backup',version:1,createdAt:new Date().toISOString(),
-   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders()};
+   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders(),draftPhotos};
   downloadJson(backup,'Мягкие_окна_полная_копия_'+new Date().toISOString().slice(0,10)+'.json');
  }catch(e){alert('Не удалось создать копию: '+e.message);}
 }
@@ -2778,7 +2822,7 @@ async function importCompleteBackup(event){
   await archiveOperation('readwrite',store=>{store.clear();b.orders.forEach(o=>store.put(o));});
   stock=b.stock;history=b.history;boxStock=b.boxStock;boxHistory=b.boxHistory;financeOrders=b.financeOrders;
   saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();
-  if(Array.isArray(b.savedOrders)){writeSavedOrders(b.savedOrders);activeSavedId=null;renderSavedOrders();}
+  if(Array.isArray(b.savedOrders)){writeSavedOrders(b.savedOrders);activeSavedId=null;draftPhotos=Array.isArray(b.draftPhotos)?b.draftPhotos:[];renderSavedOrders();saveDrawingDraft();}
   await renderArchive();
   alert('Архив, склады и финансовый журнал восстановлены.');
  }catch(e){alert('Не удалось восстановить копию: '+e.message);}
@@ -2882,7 +2926,7 @@ async function shareDrawing(button) {
 const DRAWING_DRAFT_KEY='softWindowsTemporaryDrawingDraftV2';
 function saveDrawingDraft() {
     try {
-        const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions')&&!el.closest('#cloudPanel') && !el.closest('#kpOverlay'));
+        const fields=Array.from(document.querySelectorAll('input,select,textarea')).filter(el=>!el.closest('#positions')&&!el.closest('#cloudPanel') && !el.closest('#kpOverlay') && !el.closest('#photoOverlay') && !el.closest('#shareFilesOverlay'));
         const positionClone=document.getElementById('positions').cloneNode(true);
         const originals=document.querySelectorAll('#positions input,#positions select,#positions textarea');
         const copies=positionClone.querySelectorAll('input,select,textarea');
@@ -2897,13 +2941,14 @@ function saveDrawingDraft() {
         });
         const draft={positions:positionClone.innerHTML,
           result:document.getElementById('result').innerHTML,
-          counter:positionCounter,activeSavedId,openedSavedVersion,
+          counter:positionCounter,activeSavedId,openedSavedVersion,draftPhotos,
           fields:fields.map(el=>({id:el.id,value:el.value,checked:el.checked}))};
         localStorage.setItem(DRAWING_DRAFT_KEY,JSON.stringify(draft));
         return true;
     } catch(e) {console.warn('Не удалось сохранить временную копию заказа',e);return false;}
 }
 const SAVED_ORDERS_KEY='softWindowsSavedOrdersV1';
+let draftPhotos=[];
 let activeSavedId=null;
 let openedSavedVersion=null;
 function readSavedOrders(){const a=JSON.parse(localStorage.getItem(SAVED_ORDERS_KEY)||'[]');if(!Array.isArray(a))throw Error('Неверный формат сохранённых заказов');return a;}
@@ -2911,18 +2956,18 @@ function writeSavedOrders(a){localStorage.setItem(SAVED_ORDERS_KEY,JSON.stringif
 function renderSavedOrders(){
  const root=document.getElementById('savedOrdersList');
  document.getElementById('draftEditing').textContent=activeSavedId?'Редактируется сохранённый заказ':'Новый заказ';
- try{const a=readSavedOrders();document.getElementById('savedOrdersCount').textContent='Показать сохранённые заказы ('+a.length+')';root.replaceChildren();
+ try{const a=readSavedOrders();document.getElementById('savedOrdersCount').textContent='Показать сохранённые заказы ('+a.length+')';root.replaceChildren();updatePhotoCount();
  if(!a.length)root.textContent='Пока нет сохранённых заказов.';
  for(const o of a){const card=document.createElement('div');card.className='archive-order';card.style.cssText='border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:9px';const info=document.createElement('p');info.textContent=(o.client||'Клиент не указан')+' · '+financeMoney(o.total)+' · '+archiveDate(o.updatedAt);card.append(info);const contact=document.createElement('p');contact.textContent=[o.phone,o.address].filter(Boolean).join(' · ');card.append(contact);
- for(const [label,action] of [['Сформировать КП',()=>openSavedKP(o)],['Открыть и редактировать',()=>openSavedOrder(o.id)],['Подтвердить заказ',()=>openSavedOrder(o.id,true)],['Удалить',()=>deleteSavedOrder(o.id)]]){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=action;card.append(b);}root.append(card);}
+ for(const [label,action] of [['Фотографии объекта ('+(o.photos||[]).length+')',()=>openObjectPhotos('saved',o.id)],['Поделиться PDF и фото',()=>shareSavedOrderFiles(o.id)],['Сформировать КП',()=>openSavedKP(o)],['Открыть и редактировать',()=>openSavedOrder(o.id)],['Подтвердить заказ',()=>openSavedOrder(o.id,true)],['Удалить',()=>deleteSavedOrder(o.id)]]){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=action;card.append(b);}root.append(card);}
  }catch(e){root.textContent='Не удалось открыть сохранённые заказы: '+e.message;}
 }
 function saveOrderDraftManually(){
  if(!currentPlan||!Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
- try{const a=readSavedOrders(),old=a.find(o=>o.id===activeSavedId);if(activeSavedId&&(!old||(openedSavedVersion&&old.updatedAt!==openedSavedVersion)))throw Error('Заказ изменён на другом устройстве. Открой его заново.');const id=old?.id||financeId();const o={id,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:currentPlan.agreedTotal,kpParts:kpParts(currentPlan),drawings:kpDrawings(),snapshot:archiveFormSnapshot()};writeSavedOrders([o,...a.filter(x=>x.id!==id)]);activeSavedId=id;openedSavedVersion=o.updatedAt;saveDrawingDraft();renderSavedOrders();alert('Заказ сохранён в разделе «Сохранённые заказы». Склад и финансы не изменены.');}catch(e){alert('Не удалось сохранить заказ: '+e.message);}
+ try{const a=readSavedOrders(),old=a.find(o=>o.id===activeSavedId);if(activeSavedId&&(!old||(openedSavedVersion&&old.updatedAt!==openedSavedVersion)))throw Error('Заказ изменён на другом устройстве. Открой его заново.');const id=old?.id||financeId();const o={id,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:currentPlan.agreedTotal,photos:old?.photos||draftPhotos,kpParts:kpParts(currentPlan),drawings:kpDrawings(),snapshot:archiveFormSnapshot()};writeSavedOrders([o,...a.filter(x=>x.id!==id)]);activeSavedId=id;draftPhotos=[];openedSavedVersion=o.updatedAt;saveDrawingDraft();renderSavedOrders();alert('Заказ сохранён в разделе «Сохранённые заказы». Склад и финансы не изменены.');}catch(e){alert('Не удалось сохранить заказ: '+e.message);}
 }
 async function openSavedOrder(id,confirmNow=false){try{const o=readSavedOrders().find(x=>x.id===id);if(!o)return;if(!confirm('Открыть сохранённый заказ? Текущий черновик будет заменён.'))return;
- const d=o.snapshot;activeSavedId=id;openedSavedVersion=o.updatedAt;document.getElementById('positions').innerHTML=d.positions;positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
+ const d=o.snapshot;draftPhotos=[];activeSavedId=id;openedSavedVersion=o.updatedAt;document.getElementById('positions').innerHTML=d.positions;positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
  for(const f of d.fields||[]){const el=document.getElementById(f.id);if(!el||el.type==='file')continue;el.value=f.value;if(el.type==='checkbox')el.checked=f.checked;}
  for(const [id,value] of [['draftClient',o.client],['draftPhone',o.phone],['draftAddress',o.address]])document.getElementById(id).value=value||'';
  ensureMountFields();document.querySelectorAll('#positions .window-shape').forEach(updateShapeFields);calculate();if(currentPlan){document.getElementById('agreedTotalInput').value=o.total;updateAgreedTotal();}renderSavedOrders();saveDrawingDraft();if(confirmNow&&currentPlan)await confirmOrder();else window.scrollTo({top:0,behavior:'smooth'});
@@ -2954,7 +2999,7 @@ function restoreDrawingDraft() {
         if(!raw)return;
         const d=JSON.parse(raw);
         if(typeof d.positions!=="string")return;
-        activeSavedId=d.activeSavedId||null;openedSavedVersion=d.openedSavedVersion||null;
+        draftPhotos=Array.isArray(d.draftPhotos)?d.draftPhotos:[];activeSavedId=d.activeSavedId||null;openedSavedVersion=d.openedSavedVersion||null;
         document.getElementById('positions').innerHTML=d.positions;
         document.getElementById('result').innerHTML=d.result||"";
         const oldButton=document.querySelector('#result button[onclick="confirmOrder()"]');
@@ -3043,20 +3088,28 @@ async function downloadAllDrawings(section='result'){
     try{savePdfBlob(await allDrawingsPdf(section));}
     catch(e){alert('Не удалось создать PDF: '+e.message);}
 }
-async function shareAllDrawings(section='result'){
-    if(section==='result')saveDrawingDraft();
-    try{
-        const blob=await allDrawingsPdf(section);
-        const file=new File([blob],'Чертежи_всего_заказа_A4.pdf',{type:'application/pdf'});
-        if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-            try{await navigator.share({files:[file],title:'Чертежи мягких окон'});}
-            catch(e){if(e.name!=='AbortError')throw e;}
-        }else{
-            savePdfBlob(blob);
-            alert('Отправка файла напрямую недоступна. PDF скачан — прикрепи его в мессенджере или письме.');
-        }
-    }catch(e){alert('Не удалось поделиться: '+e.message);}
+// ZIP без внешних библиотек: файлы PDF/JPG уже сжаты.
+async function orderFilesZip(files){
+ const enc=new TextEncoder(),parts=[],central=[];let offset=0,centralSize=0;
+ const crc32=bytes=>{let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+ for(const f of files){const name=enc.encode(f.name),bytes=new Uint8Array(await f.arrayBuffer()),crc=crc32(bytes);const l=new Uint8Array(30),v=new DataView(l.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);
+ const c=new Uint8Array(46),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,bytes.length,true);d.setUint32(24,bytes.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);parts.push(l,name,bytes);central.push(c,name);offset+=l.length+name.length+bytes.length;centralSize+=c.length+name.length;}
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});
 }
+function objectPhotoFile(p,index){if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data))throw Error('Некорректное фото');const bytes=Uint8Array.from(atob(p.data.split(',')[1]),c=>c.charCodeAt(0));return new File([bytes],`Фото_объекта_${index+1}.jpg`,{type:'image/jpeg'});}
+async function sendOrderFiles(files,forceDownload=false){if(!files.length)return;try{if(!forceDownload&&navigator.share&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Файлы заказа мягких окон'});return;}catch(e){if(e.name==='AbortError')return;}}if(files.length===1)savePdfBlob(files[0],files[0].name);else savePdfBlob(await orderFilesZip(files),'Файлы_заказа.zip');}catch(e){alert('Не удалось отправить файлы: '+e.message);}}
+async function shareAllDrawings(section='result'){
+ try{if(section==='result')saveDrawingDraft();const root=document.getElementById(section);const kind=section==='archivePreview'?'archive':activeSavedId?'saved':'current';const id=kind==='archive'?root.dataset.orderId:activeSavedId;const photos=await photoRead(kind,id);openShareFiles(photos,()=>allDrawingsPdf(section),!!root.querySelector('.drawings-grid .drawing-item'));}catch(e){alert(e.message);}
+}
+function openShareFiles(photos,pdfMaker=null,hasDrawings=false){
+ document.getElementById('shareFilesOverlay')?.remove();const overlay=document.createElement('div');overlay.id='shareFilesOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10001;background:#0008;overflow:auto;padding:12px';const panel=document.createElement('div');panel.style.cssText='background:white;color:#243746;max-width:760px;margin:12px auto;padding:16px;border-radius:12px';overlay.append(panel);document.body.append(overlay);
+ const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=fn;return b;};const h=document.createElement('h2');h.textContent='Поделиться файлами заказа';panel.append(h,button('Закрыть',()=>overlay.remove()));
+ const check=(label,checked,parent=panel)=>{const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:8px;margin:10px 0';const c=document.createElement('input');c.type='checkbox';c.checked=checked;c.style.width='auto';l.append(c,document.createTextNode(label));parent.append(l);return c;};
+ const pdf=check('Все чертежи PDF',hasDrawings);pdf.disabled=!hasDrawings;const include=check('Прикрепить фотографии объекта',!hasDrawings&&photos.length>0);include.disabled=!photos.length;const list=document.createElement('div');panel.append(list);const choices=photos.map((p,i)=>{const c=check('Фото №'+(i+1)+(p.note?' — '+p.note:''),true,list);const img=document.createElement('img');if(/^data:image\/jpeg;base64,/.test(p.data))img.src=p.data;img.style.cssText='width:100px;height:75px;object-fit:contain';c.parentNode.append(img);return c;});const status=document.createElement('p');panel.append(status);let prepared=null,busy=false;
+ const prepare=button('Подготовить файлы',async()=>{if(busy)return;busy=true;prepare.disabled=true;try{const files=[];if(pdf.checked)files.push(new File([await pdfMaker()],'Чертежи_всего_заказа_A4.pdf',{type:'application/pdf'}));if(include.checked)photos.forEach((p,i)=>{if(choices[i].checked)files.push(objectPhotoFile(p,i));});if(!files.length)throw Error('Выберите файлы');prepared=files;status.textContent='Готово: '+files.length+' файл(ов). Нажмите «Поделиться» или «Скачать».';share.disabled=download.disabled=false;}catch(e){status.textContent=e.message;}finally{busy=false;prepare.disabled=false;}});
+ const share=button('Поделиться',()=>{if(prepared)sendOrderFiles(prepared);});const download=button('Скачать',()=>{if(prepared)sendOrderFiles(prepared,true);});panel.append(prepare,share,download);function changed(){prepared=null;share.disabled=download.disabled=true;list.hidden=!include.checked;status.textContent='Выберите файлы и подготовьте их к отправке.';}[pdf,include,...choices].forEach(c=>c.onchange=changed);changed();
+}
+async function shareSavedOrderFiles(id){try{const o=readSavedOrders().find(x=>x.id===id);if(!o)throw Error('Заказ не найден');const drawings=o.drawings||[];openShareFiles(o.photos||[],async()=>{const images=[];for(const d of drawings){const card=document.createElement('div');card.className='drawing-item';const h=document.createElement('h3');h.textContent=d.title;card.append(h);card.insertAdjacentHTML('beforeend',d.svg);const p=document.createElement('p');p.className='note';p.textContent=d.caption||'';card.append(p);images.push(await drawingJpeg(card));}return buildDrawingsPdf(images);},!!drawings.length);}catch(e){alert(e.message);}}
 async function printAllDrawings(section='result'){
     if(section==='result')saveDrawingDraft();
     // Открываем вкладку сразу по нажатию, иначе Android блокирует всплывающее окно после await.
@@ -3079,6 +3132,28 @@ async function printAllDrawings(section='result'){
     }catch(e){if(preview)preview.close();alert('Не удалось подготовить чертежи: '+e.message);}
 }
 // Даже если Android выгрузит вкладку во время отправки, восстанавливаем заполненные поля и чертежи.
+
+function updatePhotoCount(){const b=document.getElementById('currentPhotoButton');if(b)b.textContent='Фотографии объекта ('+(activeSavedId?(readSavedOrders().find(o=>o.id===activeSavedId)?.photos||[]):draftPhotos).length+')';}
+async function photoRead(kind,id){if(kind==='current')return draftPhotos;if(kind==='saved'){const o=readSavedOrders().find(x=>x.id===id);if(!o)throw Error('Заказ не найден');return o.photos||[];}const o=await archiveById(id);if(!o)throw Error('Заказ не найден');return o.photos||[];}
+async function photoWrite(kind,id,previous,next){
+ if(cloudBusy||archiveWrites||cloudNetworkBusy)throw Error('Идёт обмен данными. Повтори через несколько секунд.');
+ if(JSON.stringify(await photoRead(kind,id))!==JSON.stringify(previous))throw Error('Фотографии изменились. Открой раздел заново.');
+ if(cloudBusy||archiveWrites||cloudNetworkBusy)throw Error('Идёт обмен данными. Повтори через несколько секунд.');
+ if(kind==='current'){const old=draftPhotos;draftPhotos=next;if(!saveDrawingDraft()){draftPhotos=old;throw Error('Недостаточно места для фотографий');}}
+ else if(kind==='saved'){const a=readSavedOrders(),o=a.find(x=>x.id===id);if(!o)throw Error('Заказ не найден');const old=o.updatedAt;o.photos=next;o.updatedAt=new Date().toISOString();writeSavedOrders(a);if(activeSavedId===id&&openedSavedVersion===old){openedSavedVersion=o.updatedAt;saveDrawingDraft();}}
+ else {cloudBusy=true;try{const o=await archiveById(id);if(!o||JSON.stringify(o.photos||[])!==JSON.stringify(previous))throw Error('Заказ изменился');o.photos=next;await archiveOperation('readwrite',st=>st.put(o));}finally{cloudBusy=false;}await renderArchive();}
+ renderSavedOrders();
+}
+async function compressObjectPhoto(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();let size=1400;for(let i=0;i<8;i++){const c=document.createElement('canvas'),r=Math.min(1,size/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.72);if(data.length<=120000)return {id:financeId(),data,note:'',date:new Date().toISOString()};size*=.75;}throw Error('Не удалось уменьшить фото');}finally{URL.revokeObjectURL(url);}}
+async function openObjectPhotos(kind,id){try{if(kind==='current'&&activeSavedId){kind='saved';id=activeSavedId;}document.getElementById('photoOverlay')?.remove();const overlay=document.createElement('div');overlay.id='photoOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#0008;overflow:auto;padding:12px';const panel=document.createElement('div');panel.style.cssText='background:white;color:#243746;max-width:760px;margin:12px auto;padding:16px;border-radius:12px';overlay.append(panel);document.body.append(overlay);let photos=await photoRead(kind,id),busy=false;
+ const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=fn;return b;};
+ const run=async fn=>{if(busy)return;busy=true;try{await fn();}catch(e){alert('Фото не сохранены: '+e.message);}finally{busy=false;}};
+ const commit=async next=>{await photoWrite(kind,id,photos,next);photos=next;draw();};
+ function draw(){panel.replaceChildren();const h=document.createElement('h2');h.textContent='Фотографии объекта ('+photos.length+')';panel.append(h,button('Закрыть',()=>{if(!busy)overlay.remove();}));const note=document.createElement('p');note.textContent='Фото сжимаются автоматически. До 5 фотографий на заказ. Не входят в КП.';panel.append(note,button('Поделиться фотографиями',()=>openShareFiles(photos)));
+ for(const camera of [false,true]){const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=!camera;if(camera)input.setAttribute('capture','environment');input.hidden=true;input.onchange=()=>run(async()=>{const files=Array.from(input.files||[]);if(photos.length+files.length>5)throw Error('Максимум 5 фото на заказ');const next=[...photos];for(const f of files)next.push(await compressObjectPhoto(f));await commit(next);});panel.append(input,button(camera?'Сделать фото':'Добавить из галереи',()=>{if(!busy)input.click();}));}
+ for(const p of photos){const card=document.createElement('div');card.style.cssText='border:1px solid #ddd;padding:10px;margin-top:12px;border-radius:8px';const img=document.createElement('img');if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data))img.src=p.data;img.alt='Фото объекта';img.style.cssText='width:100%;max-height:440px;object-fit:contain';const field=document.createElement('textarea');field.value=p.note||'';field.placeholder='Комментарий к фото';field.maxLength=500;field.style.width='100%';card.append(img,field,button('Поделиться фото',()=>{try{sendOrderFiles([objectPhotoFile(p,photos.indexOf(p))]);}catch(e){alert(e.message);}}),button('Сохранить комментарий',()=>run(()=>commit(photos.map(x=>x.id===p.id?{...x,note:field.value}:x)))),button('Удалить фото',()=>run(async()=>{if(confirm('Удалить фотографию?'))await commit(photos.filter(x=>x.id!==p.id));})));panel.append(card);}}
+ draw();}catch(e){document.getElementById('photoOverlay')?.remove();alert(e.message);}}
+
 restoreDrawingDraft();
 renderSavedOrders();
 ensureMountFields();
