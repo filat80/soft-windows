@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор мягких окон · версия 8.4.16</title>
+<title>Калькулятор мягких окон · версия 8.4.18</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -135,7 +135,7 @@ th { background: #edf2f6; }
 <body>
 <div class="container">
 
-<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4.16</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4.16. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
+<h1>Калькулятор мягких окон <small style="font-size:0.5em">v8.4.18</small></h1><div class="card"><div id="cloudCompact" role="status" style="overflow-wrap:anywhere">Вход не выполнен</div><details id="cloudPanel"><summary style="cursor:pointer;margin-top:8px">Облачная синхронизация — настройки</summary><p class="note">Вход в один аккаунт на всех устройствах. Версия 8.4.18. Вход сохраняется на этом устройстве. После входа — автоматический обмен каждые 15 секунд и при восстановлении связи. Независимые заказы объединяются; неоднозначные изменения требуют проверки.</p><div class="fields"><label>Электронная почта<input id="cloudEmail" type="email" autocomplete="username"></label><label>Пароль<input id="cloudPassword" type="password" autocomplete="current-password"></label></div><button onclick="cloudAuth(false)">Войти</button> <button onclick="cloudAuth(true)">Регистрация</button> <button onclick="cloudLogout()">Выйти</button><p><button onclick="cloudPush()">Сохранить в облако</button> <button onclick="cloudPull()">Получить из облака</button> <button onclick="syncDownloadPrevious()">Скачать защитную копию</button> <button onclick="exportCompleteBackup()">Скачать полную резервную копию</button></p><div id="cloudStatus" class="status" role="status">Вход не выполнен</div></details></div>
 <div class="card" id="pwaPanel"><div id="pwaStatus" class="note" role="status">Подготовка автономного режима…</div><button class="primary" id="pwaInstall" type="button" hidden>Установить приложение</button><div class="note" id="pwaHint">В Chrome открой меню ⋮ → Установить приложение, если кнопка установки не появилась.</div></div>
 
 <div class="card">
@@ -225,7 +225,7 @@ th { background: #edf2f6; }
 
 <div class="card">
 <h2>Изделия в заказе</h2>
-<div class="fields" id="draftContacts"><label>Имя клиента<input id="draftClient"></label><label>Телефон<input id="draftPhone" type="tel"></label><label>Адрес<input id="draftAddress"></label></div><button type="button" class="secondary" id="currentPhotoButton" onclick="openObjectPhotos('current')">Фотографии объекта (0)</button><p id="draftEditing" class="note"></p><div id="positions"></div>
+<div class="fields" id="draftContacts"><label>Имя клиента<input id="draftClient"></label><label>Телефон<input id="draftPhone" type="tel"></label><label>Адрес<input id="draftAddress"></label></div><button type="button" class="secondary" id="currentPhotoButton" onclick="openObjectPhotos('current')">Фотографии объекта (0)</button><p id="draftEditing" class="note"></p><button type="button" class="secondary" onclick="saveOrderDraftManually()">Сохранить текущий заказ / черновик</button><label>Полученный аванс, ₽<input id="draftAdvance" type="number" min="0" step="0.01" value="0"></label><div id="positions"></div>
 
 <button class="secondary" onclick="addPosition()">
 + Добавить проём
@@ -239,7 +239,7 @@ th { background: #edf2f6; }
 </div>
 
 <div class="card">
-<h2>Склад алюминиевой трубы</h2>
+<details class="stock-collapse"><summary style="cursor:pointer;font-size:1.5em;font-weight:bold">Склад алюминиевой трубы</summary>
 
 <div id="stockSummary"></div><button class="secondary" onclick="clearActualStock84(false)">Обнулить склад трубы</button>
 <div id="stockList"></div>
@@ -304,10 +304,11 @@ th { background: #edf2f6; }
 Куски короче 0,8 м не сохраняются.
 Склад хранится в этом браузере на этом компьютере.
 </p>
+</details>
 </div>
 
 <div class="card">
-    <h2>Склад профильной трубы «Бокс»</h2>
+    <details class="stock-collapse"><summary style="cursor:pointer;font-size:1.5em;font-weight:bold">Склад профильной трубы «Бокс»</summary>
     <div id="boxStockSummary"></div><button class="secondary" onclick="clearActualStock84(true)">Обнулить склад бокса</button>
     <div id="boxStockList"></div>
 
@@ -337,6 +338,7 @@ th { background: #edf2f6; }
     </div>
     <button class="secondary" onclick="addManualBoxStock()">Добавить на склад бокса</button>
     <p class="note">Куски короче 0,8 м не сохраняются. Склад бокса хранится отдельно от алюминиевой трубы.</p>
+</details>
 </div>
 
 
@@ -2323,12 +2325,12 @@ function updateAgreedTotal() {
 async function confirmOrder() {
  if(!currentPlan || !Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
  if(cloudBusy||archiveWrites)return;
- if(activeSavedId&&!readSavedOrders().some(o=>o.id===activeSavedId&&(!openedSavedVersion||o.updatedAt===openedSavedVersion))){alert('Предварительный заказ изменён или удалён. Открой его заново.');return;}
+ if(draftConflict()){if(!saveOrderDraftManually())return;}
  if(activeSavedId && (await allArchivedOrders()).some(o=>o.sourceDraftId===activeSavedId)){alert('Этот заказ уже подтверждён.');return;} if(!confirm('Подтвердить заказ без списания материалов?'))return;
  const name=prompt('Имя клиента или объект:', document.getElementById('draftClient').value);if(name===null)return; document.getElementById('draftClient').value=name;
- const plan=currentPlan;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;
+ const advance=Number(document.getElementById('draftAdvance').value||0);if(!Number.isFinite(advance)||advance<0||advance>currentPlan.agreedTotal||financeRound(advance)!==advance){alert('Проверь сумму аванса');return;}const plan=currentPlan;cloudBusy=true;const root=document.querySelector('.container');root.inert=true;
  let f;
- try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);await archiveConfirmedOrder(f,plan);draftPhotos=[];currentPlan=null; if(activeSavedId){try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==activeSavedId));}catch(e){alert('Заказ подтверждён, но предварительную копию не удалось удалить. Не подтверждай её повторно.');} activeSavedId=null;renderSavedOrders();}updatePhotoCount();document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';saveDrawingDraft();}
+ try{f=createFinanceOrder(plan.agreedTotal,name.trim(),plan);if(advance){f.payments.push({id:financeId(),date:new Date().toISOString(),amount:advance,note:'Аванс'});saveFinanceOrders();}await archiveConfirmedOrder(f,plan);document.getElementById('draftAdvance').value='0';draftPhotos=[];currentPlan=null; if(activeSavedId){try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==activeSavedId));}catch(e){alert('Заказ подтверждён, но предварительную копию не удалось удалить. Не подтверждай её повторно.');} activeSavedId=null;renderSavedOrders();}updatePhotoCount();document.getElementById('result').innerHTML+='<div class="status">Заказ подтверждён. Склад не изменён.</div>';saveDrawingDraft();}
  catch(e){if(f){financeOrders=financeOrders.filter(x=>x.id!==f.id);saveFinanceOrders();}alert(e.message);}
  finally{root.inert=false;cloudBusy=false;setTimeout(cloudAuto,0);}
 }
@@ -2512,7 +2514,7 @@ function importFinanceBackup(event) {
 function resetCalculator() {
     if (!confirm("Очистить все позиции заказа?")) return;
     try { localStorage.removeItem(DRAWING_DRAFT_KEY); } catch(e) {}
-    draftPhotos=[];activeSavedId=null; for(const id of ["draftClient","draftPhone","draftAddress"])document.getElementById(id).value=""; renderSavedOrders();
+    draftPhotos=[];activeSavedId=null;document.getElementById("draftAdvance").value="0"; for(const id of ["draftClient","draftPhone","draftAddress"])document.getElementById(id).value=""; renderSavedOrders();
 
     currentPlan = null;
     document.getElementById("positions").innerHTML = "";
@@ -2609,7 +2611,7 @@ async function archiveConfirmedOrder(financeOrder,plan){
  }));
  const record={
   version:1,id:financeOrder.id,createdAt:financeOrder.createdAt,
-  client:financeOrder.client||'',phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,sourceDraftId:activeSavedId,photos:activeSavedId?(readSavedOrders().find(o=>o.id===activeSavedId)?.photos||[]):draftPhotos,
+  client:financeOrder.client||'',phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,sourceDraftId:activeSavedId,photos:draftPhotos,
   total:financeOrder.total,openings:drawings.length,
   snapshot,drawings,kpParts:kpParts(plan),
   stockBefore:plan.stockBefore,stockAfter:stock.map(x=>({...x})),
@@ -2648,7 +2650,7 @@ async function renderArchive(){
   document.getElementById("archivePages").innerHTML=pages>1?`<button class="secondary" onclick="moveArchivePage(-1)" ${archivePage===1?"disabled":""}>Назад</button><span>Страница ${archivePage} из ${pages}</span><button class="secondary" onclick="moveArchivePage(1)" ${archivePage===pages?"disabled":""}>Далее</button>`:"";
   root.innerHTML=matches.length?matches.slice((archivePage-1)*10,archivePage*10).map(o=>`
    <div class="archive-order" style="border:1px solid #ddd;padding:14px;border-radius:9px;margin-bottom:10px">
-    <b>${escapeHtml(o.client||'Клиент не указан')}</b> · ${escapeHtml(o.id)}
+    <b>${escapeHtml(draftTitle(o))}</b> · ${escapeHtml(o.id)}
     <div class="note">${escapeHtml(archiveDate(o.createdAt))} · Проёмов: ${o.openings||0} · ${Number(o.total||0).toLocaleString('ru-RU')} ₽</div>
     <div class="note">${escapeHtml(o.phone||'')} ${escapeHtml(o.address||'')}</div>
     <div class="drawing-actions">
@@ -2734,10 +2736,10 @@ async function applyCut83(){if(cloudBusy||archiveWrites||!cutPreview83)return;co
 
 async function editArchiveContact(id){
  const o=await archiveById(id);if(!o)return;
- const phone=prompt('Телефон клиента:',o.phone||'');if(phone===null)return;
+ const name=prompt('Имя клиента:',o.client||'');if(name===null)return;const phone=prompt('Телефон клиента:',o.phone||'');if(phone===null)return;
  const address=prompt('Адрес объекта:',o.address||'');if(address===null)return;
- o.phone=phone.trim();o.address=address.trim();
- await archiveOperation('readwrite',store=>store.put(o));
+ o.client=name.trim();o.phone=phone.trim();o.address=address.trim();
+ await archiveOperation('readwrite',store=>store.put(o));const f=financeOrder(id);if(f){f.client=o.client;saveFinanceOrders();}queueCloudSync();
  await renderArchive();
 }
 function strapCaption(count, quantity){
@@ -2806,7 +2808,7 @@ function downloadJson(data,name){
 async function exportCompleteBackup(){
  try{
   const backup={format:'soft-windows-complete-backup',version:1,createdAt:new Date().toISOString(),
-   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders(),draftPhotos};
+   orders:await allArchivedOrders(),stock,history,boxStock,boxHistory,financeOrders,savedOrders:readSavedOrders(),draftPhotos,currentDraft:{...archiveFormSnapshot(),result:document.getElementById("result").innerHTML,activeSavedId,openedSavedVersion,draftPhotos}};
   downloadJson(backup,'Мягкие_окна_полная_копия_'+new Date().toISOString().slice(0,10)+'.json');
  }catch(e){alert('Не удалось создать копию: '+e.message);}
 }
@@ -2823,6 +2825,7 @@ async function importCompleteBackup(event){
   stock=b.stock;history=b.history;boxStock=b.boxStock;boxHistory=b.boxHistory;financeOrders=b.financeOrders;
   saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();
   if(Array.isArray(b.savedOrders)){writeSavedOrders(b.savedOrders);activeSavedId=null;draftPhotos=Array.isArray(b.draftPhotos)?b.draftPhotos:[];renderSavedOrders();saveDrawingDraft();}
+  if(b.currentDraft&&typeof b.currentDraft.positions==="string"){localStorage.setItem(DRAWING_DRAFT_KEY,JSON.stringify({...b.currentDraft,activeSavedId:null,openedSavedVersion:null}));restoreDrawingDraft();currentPlan=null;renderSavedOrders();}
   await renderArchive();
   alert('Архив, склады и финансовый журнал восстановлены.');
  }catch(e){alert('Не удалось восстановить копию: '+e.message);}
@@ -2952,25 +2955,32 @@ let draftPhotos=[];
 let activeSavedId=null;
 let openedSavedVersion=null;
 function readSavedOrders(){const a=JSON.parse(localStorage.getItem(SAVED_ORDERS_KEY)||'[]');if(!Array.isArray(a))throw Error('Неверный формат сохранённых заказов');return a;}
-function writeSavedOrders(a){localStorage.setItem(SAVED_ORDERS_KEY,JSON.stringify(a));}
+function writeSavedOrders(a){localStorage.setItem(SAVED_ORDERS_KEY,JSON.stringify(a));queueCloudSync();}
+let syncSoonTimer;function queueCloudSync(){clearTimeout(syncSoonTimer);syncSoonTimer=setTimeout(()=>cloudAuto(),350);}
+function activeDraftRecord(){return readSavedOrders().find(o=>o.id===activeSavedId);}
+function draftConflict(){const o=activeDraftRecord();return !!activeSavedId&&(!o||(openedSavedVersion&&o.updatedAt!==openedSavedVersion));}
+function draftTitle(o){return [o.client,o.address].filter(Boolean).join(' · ')||'Клиент не указан';}
 function renderSavedOrders(){
  const root=document.getElementById('savedOrdersList');
- document.getElementById('draftEditing').textContent=activeSavedId?'Редактируется сохранённый заказ':'Новый заказ';
+ document.getElementById('draftEditing').textContent=draftConflict()?'Локальный черновик: исходный заказ изменён или удалён':activeSavedId?'Редактируется сохранённый заказ':'Новый заказ';
  try{const a=readSavedOrders();document.getElementById('savedOrdersCount').textContent='Показать сохранённые заказы ('+a.length+')';root.replaceChildren();updatePhotoCount();
  if(!a.length)root.textContent='Пока нет сохранённых заказов.';
- for(const o of a){const card=document.createElement('div');card.className='archive-order';card.style.cssText='border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:9px';const info=document.createElement('p');info.textContent=(o.client||'Клиент не указан')+' · '+financeMoney(o.total)+' · '+archiveDate(o.updatedAt);card.append(info);const contact=document.createElement('p');contact.textContent=[o.phone,o.address].filter(Boolean).join(' · ');card.append(contact);
+ for(const o of a){const card=document.createElement('div');card.className='archive-order';card.style.cssText='border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:9px';const info=document.createElement('p');info.textContent=draftTitle(o)+' · '+(o.total===null?'Без расчёта':financeMoney(o.total))+' · Аванс '+financeMoney(o.advance||0)+' · '+archiveDate(o.updatedAt);card.append(info);const contact=document.createElement('p');contact.textContent=[o.phone,o.address].filter(Boolean).join(' · ');card.append(contact);
  for(const [label,action] of [['Фотографии объекта ('+(o.photos||[]).length+')',()=>openObjectPhotos('saved',o.id)],['Поделиться PDF и фото',()=>shareSavedOrderFiles(o.id)],['Сформировать КП',()=>openSavedKP(o)],['Открыть и редактировать',()=>openSavedOrder(o.id)],['Подтвердить заказ',()=>openSavedOrder(o.id,true)],['Удалить',()=>deleteSavedOrder(o.id)]]){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.onclick=action;card.append(b);}root.append(card);}
  }catch(e){root.textContent='Не удалось открыть сохранённые заказы: '+e.message;}
 }
 function saveOrderDraftManually(){
- if(!currentPlan||!Number.isFinite(currentPlan.agreedTotal)){alert('Сначала рассчитай смету.');return;}
- try{const a=readSavedOrders(),old=a.find(o=>o.id===activeSavedId);if(activeSavedId&&(!old||(openedSavedVersion&&old.updatedAt!==openedSavedVersion)))throw Error('Заказ изменён на другом устройстве. Открой его заново.');const id=old?.id||financeId();const o={id,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:currentPlan.agreedTotal,photos:old?.photos||draftPhotos,kpParts:kpParts(currentPlan),drawings:kpDrawings(),snapshot:archiveFormSnapshot()};writeSavedOrders([o,...a.filter(x=>x.id!==id)]);activeSavedId=id;draftPhotos=[];openedSavedVersion=o.updatedAt;saveDrawingDraft();renderSavedOrders();alert('Заказ сохранён в разделе «Сохранённые заказы». Склад и финансы не изменены.');}catch(e){alert('Не удалось сохранить заказ: '+e.message);}
+ try{const a=readSavedOrders(),old=activeDraftRecord(),conflict=draftConflict();if(conflict&&!confirm('Исходный заказ изменён или удалён. Сохранить текущие данные отдельным новым заказом?'))return false;
+ const id=conflict?financeId():(old?.id||financeId()),valid=!!currentPlan&&Number.isFinite(currentPlan.agreedTotal),advance=Number(document.getElementById('draftAdvance').value||0);if(!Number.isFinite(advance)||advance<0||financeRound(advance)!==advance)throw Error('Некорректный аванс');
+ const o={id,createdAt:!conflict&&old?old.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),client:document.getElementById('draftClient').value,phone:document.getElementById('draftPhone').value,address:document.getElementById('draftAddress').value,total:valid?currentPlan.agreedTotal:null,advance,photos:draftPhotos,kpParts:valid?kpParts(currentPlan):[],drawings:valid?kpDrawings():[],snapshot:archiveFormSnapshot()};
+ writeSavedOrders([o,...a.filter(x=>x.id!==id)]);activeSavedId=id;openedSavedVersion=o.updatedAt;saveDrawingDraft();renderSavedOrders();alert(valid?'Заказ сохранён на устройстве.':'Черновик сохранён без расчёта. Для подтверждения исправь размеры и рассчитай смету.');return true;
+ }catch(e){saveDrawingDraft();alert('Не удалось сохранить заказ: '+e.message);return false;}
 }
 async function openSavedOrder(id,confirmNow=false){try{const o=readSavedOrders().find(x=>x.id===id);if(!o)return;if(!confirm('Открыть сохранённый заказ? Текущий черновик будет заменён.'))return;
- const d=o.snapshot;draftPhotos=[];activeSavedId=id;openedSavedVersion=o.updatedAt;document.getElementById('positions').innerHTML=d.positions;positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
+ const d=o.snapshot;draftPhotos=structuredClone(o.photos||[]);activeSavedId=id;openedSavedVersion=o.updatedAt;document.getElementById('positions').innerHTML=d.positions;positionCounter=d.counter||document.querySelectorAll('#positions > .position').length;
  for(const f of d.fields||[]){const el=document.getElementById(f.id);if(!el||el.type==='file')continue;el.value=f.value;if(el.type==='checkbox')el.checked=f.checked;}
  for(const [id,value] of [['draftClient',o.client],['draftPhone',o.phone],['draftAddress',o.address]])document.getElementById(id).value=value||'';
- ensureMountFields();document.querySelectorAll('#positions .window-shape').forEach(updateShapeFields);calculate();if(currentPlan){document.getElementById('agreedTotalInput').value=o.total;updateAgreedTotal();}renderSavedOrders();saveDrawingDraft();if(confirmNow&&currentPlan)await confirmOrder();else window.scrollTo({top:0,behavior:'smooth'});
+ document.getElementById('draftAdvance').value=o.advance||0;ensureMountFields();document.querySelectorAll('#positions .window-shape').forEach(updateShapeFields);calculate();if(currentPlan&&o.total!==null){document.getElementById('agreedTotalInput').value=o.total;updateAgreedTotal();}renderSavedOrders();saveDrawingDraft();if(confirmNow&&currentPlan)await confirmOrder();else window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){alert(e.message);}}
 function deleteSavedOrder(id){if(!confirm('Удалить предварительный заказ?'))return;try{writeSavedOrders(readSavedOrders().filter(o=>o.id!==id));if(activeSavedId===id)activeSavedId=null;saveDrawingDraft();renderSavedOrders();}catch(e){alert(e.message);}}
 
@@ -2999,7 +3009,7 @@ function restoreDrawingDraft() {
         if(!raw)return;
         const d=JSON.parse(raw);
         if(typeof d.positions!=="string")return;
-        draftPhotos=Array.isArray(d.draftPhotos)?d.draftPhotos:[];activeSavedId=d.activeSavedId||null;openedSavedVersion=d.openedSavedVersion||null;
+        draftPhotos=Array.isArray(d.draftPhotos)?d.draftPhotos:[];activeSavedId=d.activeSavedId||null;openedSavedVersion=d.openedSavedVersion||null;if(activeSavedId&&!draftPhotos.length)draftPhotos=structuredClone(activeDraftRecord()?.photos||[]);
         document.getElementById('positions').innerHTML=d.positions;
         document.getElementById('result').innerHTML=d.result||"";
         const oldButton=document.querySelector('#result button[onclick="confirmOrder()"]');
@@ -3133,19 +3143,19 @@ async function printAllDrawings(section='result'){
 }
 // Даже если Android выгрузит вкладку во время отправки, восстанавливаем заполненные поля и чертежи.
 
-function updatePhotoCount(){const b=document.getElementById('currentPhotoButton');if(b)b.textContent='Фотографии объекта ('+(activeSavedId?(readSavedOrders().find(o=>o.id===activeSavedId)?.photos||[]):draftPhotos).length+')';}
+function updatePhotoCount(){const b=document.getElementById('currentPhotoButton');if(b)b.textContent='Фотографии объекта ('+draftPhotos.length+')';}
 async function photoRead(kind,id){if(kind==='current')return draftPhotos;if(kind==='saved'){const o=readSavedOrders().find(x=>x.id===id);if(!o)throw Error('Заказ не найден');return o.photos||[];}const o=await archiveById(id);if(!o)throw Error('Заказ не найден');return o.photos||[];}
 async function photoWrite(kind,id,previous,next){
- if(cloudBusy||archiveWrites||cloudNetworkBusy)throw Error('Идёт обмен данными. Повтори через несколько секунд.');
+ if(kind!=='current'&&(cloudBusy||archiveWrites))throw Error('Идёт обмен данными. Повтори через несколько секунд.');
  if(JSON.stringify(await photoRead(kind,id))!==JSON.stringify(previous))throw Error('Фотографии изменились. Открой раздел заново.');
- if(cloudBusy||archiveWrites||cloudNetworkBusy)throw Error('Идёт обмен данными. Повтори через несколько секунд.');
+ if(kind!=='current'&&(cloudBusy||archiveWrites))throw Error('Идёт обмен данными. Повтори через несколько секунд.');
  if(kind==='current'){const old=draftPhotos;draftPhotos=next;if(!saveDrawingDraft()){draftPhotos=old;throw Error('Недостаточно места для фотографий');}}
- else if(kind==='saved'){const a=readSavedOrders(),o=a.find(x=>x.id===id);if(!o)throw Error('Заказ не найден');const old=o.updatedAt;o.photos=next;o.updatedAt=new Date().toISOString();writeSavedOrders(a);if(activeSavedId===id&&openedSavedVersion===old){openedSavedVersion=o.updatedAt;saveDrawingDraft();}}
+ else if(kind==='saved'){const a=readSavedOrders(),o=a.find(x=>x.id===id);if(!o)throw Error('Заказ не найден');const old=o.updatedAt;o.photos=next;o.updatedAt=new Date().toISOString();writeSavedOrders(a);if(activeSavedId===id&&openedSavedVersion===old){openedSavedVersion=o.updatedAt;draftPhotos=structuredClone(next);saveDrawingDraft();}}
  else {cloudBusy=true;try{const o=await archiveById(id);if(!o||JSON.stringify(o.photos||[])!==JSON.stringify(previous))throw Error('Заказ изменился');o.photos=next;await archiveOperation('readwrite',st=>st.put(o));}finally{cloudBusy=false;}await renderArchive();}
  renderSavedOrders();
 }
 async function compressObjectPhoto(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();let size=1400;for(let i=0;i<8;i++){const c=document.createElement('canvas'),r=Math.min(1,size/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*r));c.height=Math.max(1,Math.round(img.naturalHeight*r));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.72);if(data.length<=120000)return {id:financeId(),data,note:'',date:new Date().toISOString()};size*=.75;}throw Error('Не удалось уменьшить фото');}finally{URL.revokeObjectURL(url);}}
-async function openObjectPhotos(kind,id){try{if(kind==='current'&&activeSavedId){kind='saved';id=activeSavedId;}document.getElementById('photoOverlay')?.remove();const overlay=document.createElement('div');overlay.id='photoOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#0008;overflow:auto;padding:12px';const panel=document.createElement('div');panel.style.cssText='background:white;color:#243746;max-width:760px;margin:12px auto;padding:16px;border-radius:12px';overlay.append(panel);document.body.append(overlay);let photos=await photoRead(kind,id),busy=false;
+async function openObjectPhotos(kind,id){try{document.getElementById('photoOverlay')?.remove();const overlay=document.createElement('div');overlay.id='photoOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#0008;overflow:auto;padding:12px';const panel=document.createElement('div');panel.style.cssText='background:white;color:#243746;max-width:760px;margin:12px auto;padding:16px;border-radius:12px';overlay.append(panel);document.body.append(overlay);let photos=await photoRead(kind,id),busy=false;
  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=fn;return b;};
  const run=async fn=>{if(busy)return;busy=true;try{await fn();}catch(e){alert('Фото не сохранены: '+e.message);}finally{busy=false;}};
  const commit=async next=>{await photoWrite(kind,id,photos,next);photos=next;draw();};
@@ -3262,8 +3272,7 @@ async function syncApply(b,local){
  const key='softWindowBeforeSync';const backup=JSON.stringify(local);safeSetItem(key,backup);if(safeGetItem(key)!==backup)throw Error('Нет места для защитной копии. Синхронизация остановлена.');
  await archiveOperation('readwrite',store=>{store.clear();b.orders.forEach(o=>store.put(o));});
  stock=b.stock;history=b.history;boxStock=b.boxStock;boxHistory=b.boxHistory;financeOrders=b.financeOrders;
- saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();writeSavedOrders(b.savedOrders||[]);renderSavedOrders();saveDrawingDraft();currentPlan=null;
- document.getElementById('result').textContent='Данные обновлены из облака. Рассчитай смету заново.';
+ saveStock();saveHistory();saveBoxStock();saveBoxHistory();saveFinanceOrders();writeSavedOrders(b.savedOrders||[]);renderSavedOrders();if(JSON.stringify(local.stock)!==JSON.stringify(b.stock)||JSON.stringify(local.boxStock)!==JSON.stringify(b.boxStock))currentPlan=null;saveDrawingDraft();
  await renderArchive();
 }
 function syncConflict(){cloudStatus('Конфликт или первое подключение: местная и облачная копии различаются. Автообмен остановлен. Скачайте полную копию и выберите нужную версию вручную.');}
